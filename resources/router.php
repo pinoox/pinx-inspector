@@ -758,6 +758,7 @@ function summary_payload(string $root, ?string $platformRoot = null): array
             'apps' => count(inspector_visible_apps($platformRoot)),
             'serve_binding' => inspector_env_value('PINOOX_SERVE_APP'),
         ],
+        'workspace' => inspector_workspace_payload($platformRoot),
         'database' => [
             'connection' => $connection,
             'engine' => $engine,

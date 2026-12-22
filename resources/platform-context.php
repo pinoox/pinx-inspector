@@ -68,11 +68,185 @@ function inspector_is_private_ip(string $ip): bool
     return ($b0 & 0xfe) === 0xfc || ($b0 === 0xfe && ($b1 & 0xc0) === 0x80);
 }
 
+function inspector_workspace_root(string $root): ?string
+{
+    $root = normalize_path($root);
+
+    if (is_file($root . '/pinx.workspace.json')) {
+        return $root;
+    }
+
+    $parent = normalize_path(dirname($root));
+    if ($parent !== $root && is_file($parent . '/pinx.workspace.json')) {
+        if (basename($root) === '.pinx-workspace' || is_file($root . '/app.php')) {
+            return $parent;
+        }
+    }
+
+    return null;
+}
+
+function inspector_workspace_gateway_root(string $root): ?string
+{
+    $root = normalize_path($root);
+    $wsRoot = inspector_workspace_root($root);
+
+    if ($wsRoot === null) {
+        return null;
+    }
+
+    if (basename($root) === '.pinx-workspace') {
+        return $root;
+    }
+
+    $candidate = $wsRoot . '/.pinx-workspace';
+
+    return is_dir($candidate) ? normalize_path($candidate) : null;
+}
+
+function inspector_workspace_manifest(string $root): ?array
+{
+    $wsRoot = inspector_workspace_root($root);
+    if ($wsRoot === null) {
+        return null;
+    }
+
+    $file = $wsRoot . '/pinx.workspace.json';
+    if (!is_file($file)) {
+        return null;
+    }
+
+    $decoded = json_decode((string) file_get_contents($file), true);
+
+    return is_array($decoded) ? $decoded : null;
+}
+
+function inspector_is_workspace(string $root): bool
+{
+    $root = normalize_path($root);
+
+    if (is_file($root . '/app.php')) {
+        return false;
+    }
+
+    return inspector_workspace_root($root) !== null;
+}
+
 function inspector_is_platform(string $root): bool
 {
     $root = normalize_path($root);
 
-    return is_dir($root . '/apps') && !is_file($root . '/app.php');
+    if (is_file($root . '/app.php')) {
+        return false;
+    }
+
+    return is_dir($root . '/apps')
+        || is_file($root . '/platform/apps.config.php')
+        || inspector_is_workspace($root);
+}
+
+/**
+ * Resolve all known package => absolute app directory mappings for a platform or workspace root.
+ *
+ * @return array<string, string>
+ */
+function inspector_registered_app_dirs(string $platformRoot): array
+{
+    $platformRoot = normalize_path($platformRoot);
+    $dirs = [];
+
+    $appsDir = $platformRoot . '/apps';
+    if (is_dir($appsDir)) {
+        foreach (glob($appsDir . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (is_file($dir . '/app.php')) {
+                $dirs[basename($dir)] = normalize_path($dir);
+            }
+        }
+    }
+
+    $configCandidates = [$platformRoot . '/platform/apps.config.php'];
+    $gatewayRoot = inspector_workspace_gateway_root($platformRoot);
+    if ($gatewayRoot !== null && $gatewayRoot !== $platformRoot) {
+        $configCandidates[] = $gatewayRoot . '/platform/apps.config.php';
+    }
+
+    foreach ($configCandidates as $appsConfigFile) {
+        if (!is_file($appsConfigFile)) {
+            continue;
+        }
+
+        $registered = require $appsConfigFile;
+        if (!is_array($registered)) {
+            continue;
+        }
+
+        $baseDir = normalize_path(dirname(dirname($appsConfigFile)));
+        foreach ($registered as $package => $entry) {
+            if (!is_string($package) || $package === '') {
+                continue;
+            }
+
+            $rawPath = is_array($entry) ? ($entry['path'] ?? null) : (is_string($entry) ? $entry : null);
+            if (!is_string($rawPath) || trim($rawPath) === '') {
+                continue;
+            }
+
+            $candidate = str_replace('\\', '/', trim($rawPath));
+            $isAbsolute = str_starts_with($candidate, '/') || preg_match('/^[A-Za-z]:\//', $candidate) === 1;
+            $resolved = $isAbsolute ? $candidate : ($baseDir . '/' . ltrim($candidate, '/'));
+            $real = realpath($resolved);
+            $final = normalize_path($real !== false ? $real : $resolved);
+
+            if (is_file($final . '/app.php')) {
+                $dirs[$package] = $final;
+            }
+        }
+    }
+
+    if ($dirs === [] && ($wsRoot = inspector_workspace_root($platformRoot)) !== null) {
+        foreach (glob($wsRoot . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            $manifest = $dir . '/app.php';
+            if (!is_file($manifest)) {
+                continue;
+            }
+
+            $config = require $manifest;
+            $pkg = is_array($config) ? trim((string) ($config['package'] ?? '')) : '';
+            if ($pkg === '') {
+                $pkg = basename($dir);
+            }
+            $dirs[$pkg] = normalize_path($dir);
+        }
+    }
+
+    ksort($dirs);
+
+    return $dirs;
+}
+
+function inspector_workspace_payload(string $platformRoot): ?array
+{
+    $platformRoot = normalize_path($platformRoot);
+    $wsRoot = inspector_workspace_root($platformRoot);
+
+    if ($wsRoot === null || is_file($platformRoot . '/app.php')) {
+        return null;
+    }
+
+    $manifest = inspector_workspace_manifest($platformRoot) ?? [];
+    $gatewayRoot = inspector_workspace_gateway_root($platformRoot) ?? $platformRoot;
+    $items = inspector_list_apps($platformRoot);
+
+    return [
+        'enabled' => true,
+        'name' => (string) ($manifest['name'] ?? basename($wsRoot)),
+        'root' => $wsRoot,
+        'gateway_root' => $gatewayRoot,
+        'mode' => (string) ($manifest['mode'] ?? 'gateway'),
+        'root_app' => (string) ($manifest['root'] ?? ''),
+        'apps_count' => count($items),
+        'shared_db' => is_dir($gatewayRoot . '/storage/devdb'),
+    ];
 }
 
 function inspector_is_serve_locked(string $platformRoot): bool
@@ -193,6 +367,23 @@ function inspector_platform_root_from_scope(string $scopeRoot): string
         return normalize_path(dirname(dirname($scopeRoot)));
     }
 
+    if (is_file($scopeRoot . '/app.php')) {
+        $envRoot = inspector_env_value('PINX_INSPECTOR_PROJECT_ROOT');
+        $gatewayRoot = inspector_workspace_gateway_root($scopeRoot);
+        $wsRoot = inspector_workspace_root($scopeRoot);
+
+        if ($envRoot !== '') {
+            $normalizedEnv = normalize_path($envRoot);
+            if ($gatewayRoot !== null && ($normalizedEnv === $gatewayRoot || $normalizedEnv === $wsRoot)) {
+                return $gatewayRoot;
+            }
+        }
+    }
+
+    if (is_file($scopeRoot . '/pinx.workspace.json') && is_dir($scopeRoot . '/.pinx-workspace')) {
+        return normalize_path($scopeRoot . '/.pinx-workspace');
+    }
+
     return $scopeRoot;
 }
 
@@ -216,17 +407,28 @@ function inspector_env_root(string $scopeRoot): string
 function inspector_list_apps(string $platformRoot): array
 {
     $platformRoot = normalize_path($platformRoot);
-    $appsDir = $platformRoot . '/apps';
+    $registeredDirs = inspector_registered_app_dirs($platformRoot);
 
-    if (!is_dir($appsDir)) {
+    if ($registeredDirs === []) {
         return [];
     }
 
     $router = inspector_app_router_map($platformRoot);
+    $wsRoot = inspector_workspace_root($platformRoot);
+    $devRegistry = [];
+    if ($wsRoot !== null) {
+        $devFile = $wsRoot . '/.pinoox/dev-apps.json';
+        if (is_file($devFile)) {
+            $decoded = json_decode((string) file_get_contents($devFile), true);
+            if (is_array($decoded)) {
+                $devRegistry = $decoded;
+            }
+        }
+    }
+
     $items = [];
 
-    foreach (glob($appsDir . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
-        $package = basename($dir);
+    foreach ($registeredDirs as $package => $dir) {
         $manifest = $dir . '/app.php';
 
         if (!is_file($manifest)) {
@@ -241,6 +443,22 @@ function inspector_list_apps(string $platformRoot): array
 
         $mount = inspector_app_mount($package, $router);
         $displayName = inspector_app_display_name($dir, $config, null, null, $platformRoot);
+        $depends = array_values(array_filter(
+            (array) ($config['depends'] ?? []),
+            static fn ($item): bool => is_string($item) && $item !== '',
+        ));
+        $transport = is_array($config['transport'] ?? null) ? $config['transport'] : [];
+        $relativePath = str_starts_with($dir, $platformRoot . '/')
+            ? ltrim(substr($dir, strlen($platformRoot)), '/')
+            : ($wsRoot !== null && str_starts_with($dir, $wsRoot . '/')
+                ? ltrim(substr($dir, strlen($wsRoot)), '/')
+                : basename($dir));
+
+        $devUrl = null;
+        if (isset($devRegistry[$package]['url']) && is_string($devRegistry[$package]['url'])) {
+            $devUrl = $devRegistry[$package]['url'];
+        }
+
         $items[] = [
             'package' => $package,
             'name' => $displayName,
@@ -249,7 +467,11 @@ function inspector_list_apps(string $platformRoot): array
             'enabled' => (bool) ($config['enable'] ?? true),
             'version_name' => (string) ($config['version-name'] ?? '1.0.0'),
             'mount' => $mount,
-            'path' => 'apps/' . $package,
+            'is_root' => $mount === '/',
+            'depends' => $depends,
+            'transport' => $transport,
+            'dev_url' => $devUrl,
+            'path' => $relativePath,
         ];
     }
 
@@ -543,6 +765,12 @@ function inspector_validate_package(string $platformRoot, string $package): ?str
     }
 
     $platformRoot = normalize_path($platformRoot);
+    $registered = inspector_registered_app_dirs($platformRoot);
+
+    if (isset($registered[$package]) && is_file($registered[$package] . '/app.php')) {
+        return $package;
+    }
+
     $manifest = $platformRoot . '/apps/' . $package . '/app.php';
 
     if (is_file($manifest)) {
@@ -565,6 +793,12 @@ function inspector_validate_package(string $platformRoot, string $package): ?str
 function inspector_app_root_for_package(string $platformRoot, string $package): string
 {
     $platformRoot = normalize_path($platformRoot);
+    $registered = inspector_registered_app_dirs($platformRoot);
+
+    if (isset($registered[$package]) && is_file($registered[$package] . '/app.php')) {
+        return $registered[$package];
+    }
+
     $appsRoot = $platformRoot . '/apps/' . $package;
 
     if (is_file($appsRoot . '/app.php')) {
@@ -795,6 +1029,7 @@ function apps_payload(string $platformRoot): array
         'active' => $active,
         'default' => $active,
         'router' => $router,
+        'workspace' => inspector_workspace_payload($platformRoot),
         'items' => $items,
     ];
 }

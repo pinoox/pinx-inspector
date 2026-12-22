@@ -1,5 +1,6 @@
       <section id="dashboardView" class="view space-y-6">
         <div id="overview" class="grid grid-cols-5 gap-3 max-2xl:grid-cols-3 max-xl:grid-cols-2 max-sm:grid-cols-1"></div>
+        <div id="workspacePanel" class="hidden rounded-3xl border border-violet-300/20 bg-[#091324]/92 p-5 shadow-[0_18px_70px_rgba(0,0,0,.22)]"></div>
         <div id="appProfile" class="rounded-3xl border border-white/10 bg-[#091320]/90 p-5 shadow-[0_18px_70px_rgba(0,0,0,.22)]"></div>
         <div class="grid grid-cols-2 gap-3 max-xl:grid-cols-1">
           <section class="overflow-hidden rounded-2xl border border-white/10 bg-[#0a1320]/80">

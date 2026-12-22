@@ -1,4 +1,4 @@
-    const state = { selected: null, selectedRowKeys: [], selectedTables: [], editingRowKey: null, limit: 50, offset: 0, search: '', tableFilter: '', view: 'dashboard', tables: [], database: null, selectedConnectionIndex: 0, connectionDetailTab: 'details', fkPreviewEnabled: false, fkSelectedFields: {}, fkLookupCache: {}, fkPreviewForTable: '', schemaBuilder: { mode: 'table', table: '', timestamps: true, softDeletes: false, createInDatabase: true, saveMigration: false, columns: [], previewCode: '', previewFilename: '' }, queryTable: '', queryColumns: [], querySelectedColumns: [], queryConditions: [], queryRows: [], queryBuilderMode: 'builder', queryPanelTab: 'results', queryLastPayload: null, queryLastExecutedAt: '', queryHistory: [], queryRawSql: '', queryRawResult: null, savedQueries: [], routes: null, routeSearch: '', routeGroup: 'all', selectedRoute: 0, selectedAction: 0, flow: null, flowSearch: '', flowTab: 'flow', flowType: 'all', flowStatus: 'all', flowGroup: 'web', selectedFlow: 0, migrations: null, migrationSearch: '', migrationStatus: 'all', selectedMigration: 0, migrationDetailTab: 'sql', migrationActionMenu: null, patches: null, patchSearch: '', patchStatus: 'all', selectedPatch: 0, patchActionMenu: null, setup: null, setupOptions: { deps: true, frontend: true, seed: false, patch: true }, setupRunning: false, schedule: null, scheduleSearch: '', scheduleStatus: 'all', selectedSchedule: 0, logs: null, logSearch: '', logLevel: 'all', selectedLog: 0, logLive: false, themes: null, themeSearch: '', selectedTheme: 0, users: null, userSearch: '', userStatus: 'all', selectedUser: 0, lastLogin: null, pinker: null, pinkerTab: 'overview', build: null, views: null, viewSearch: '', viewType: 'all', selectedView: 0, viewEditing: false, lang: null, langSearch: '', langScope: 'all', langLocale: 'all', langSyncReference: 'en', selectedLang: 0, langEditing: false, env: null, config: null, configSearch: '', configCategory: 'all', selectedConfig: 0, configEditing: false, busy: false, ready: false, loaded: {}, loading: {}, platform: false, locked: false, selectable: false, activePackage: '', apps: [] };
+    const state = { selected: null, selectedRowKeys: [], selectedTables: [], editingRowKey: null, limit: 50, offset: 0, search: '', tableFilter: '', view: 'dashboard', tables: [], database: null, selectedConnectionIndex: 0, connectionDetailTab: 'details', fkPreviewEnabled: false, fkSelectedFields: {}, fkLookupCache: {}, fkPreviewForTable: '', schemaBuilder: { mode: 'table', table: '', timestamps: true, softDeletes: false, createInDatabase: true, saveMigration: false, columns: [], previewCode: '', previewFilename: '' }, queryTable: '', queryColumns: [], querySelectedColumns: [], queryConditions: [], queryRows: [], queryBuilderMode: 'builder', queryPanelTab: 'results', queryLastPayload: null, queryLastExecutedAt: '', queryHistory: [], queryRawSql: '', queryRawResult: null, savedQueries: [], routes: null, routeSearch: '', routeGroup: 'all', selectedRoute: 0, selectedAction: 0, flow: null, flowSearch: '', flowTab: 'flow', flowType: 'all', flowStatus: 'all', flowGroup: 'web', selectedFlow: 0, migrations: null, migrationSearch: '', migrationStatus: 'all', selectedMigration: 0, migrationDetailTab: 'sql', migrationActionMenu: null, patches: null, patchSearch: '', patchStatus: 'all', selectedPatch: 0, patchActionMenu: null, setup: null, setupOptions: { deps: true, frontend: true, seed: false, patch: true }, setupRunning: false, schedule: null, scheduleSearch: '', scheduleStatus: 'all', selectedSchedule: 0, logs: null, logSearch: '', logLevel: 'all', selectedLog: 0, logLive: false, themes: null, themeSearch: '', selectedTheme: 0, users: null, userSearch: '', userStatus: 'all', selectedUser: 0, lastLogin: null, pinker: null, pinkerTab: 'overview', build: null, views: null, viewSearch: '', viewType: 'all', selectedView: 0, viewEditing: false, lang: null, langSearch: '', langScope: 'all', langLocale: 'all', langSyncReference: 'en', selectedLang: 0, langEditing: false, env: null, config: null, configSearch: '', configCategory: 'all', selectedConfig: 0, configEditing: false, busy: false, ready: false, loaded: {}, loading: {}, platform: false, locked: false, selectable: false, activePackage: '', apps: [], workspace: null };
     const $ = (id) => document.getElementById(id);
     const base = location.pathname.startsWith('/~inspector') ? '/~inspector' : '';
     const packageStorageKey = 'pinx.inspector.package';
@@ -307,6 +307,7 @@
       state.platform = !!payload.platform;
       state.locked = !!payload.locked;
       state.selectable = payload.selectable === true;
+      state.workspace = payload.workspace && payload.workspace.enabled ? payload.workspace : null;
       state.apps = Array.isArray(payload.items) ? payload.items : [];
       const fromUrl = urlPackage();
       const stored = state.locked ? '' : (localStorage.getItem(packageStorageKey) || '');
@@ -320,7 +321,11 @@
         if (wrap) wrap.hidden = true;
         return;
       }
-      select.innerHTML = state.apps.map(app => `<option value="${esc(app.package)}">${esc(app.name || app.package)}</option>`).join('');
+      select.innerHTML = state.apps.map(app => {
+        const label = app.name || app.package;
+        const mount = app.mount ? ` (${app.mount})` : '';
+        return `<option value="${esc(app.package)}">${esc(label + mount)}</option>`;
+      }).join('');
       if (state.activePackage) select.value = state.activePackage;
       if (state.apps.length === 1 || !state.selectable) {
         if (wrap) wrap.hidden = false;
@@ -336,6 +341,73 @@
         runWithLoading('Switching app', 'Reloading Inspector for the selected app.', () => switchApp(next), 'App context updated.');
       };
     }
+
+    function renderWorkspacePanel() {
+      const panel = $('workspacePanel');
+      if (!panel) return;
+      if (!state.workspace || !state.workspace.enabled || !state.apps.length) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+      const ws = state.workspace;
+      const origin = location.origin;
+      const cards = state.apps.map(app => {
+        const active = app.package === state.activePackage;
+        const mount = app.mount || '/';
+        const openUrl = app.dev_url || (origin + (mount === '/' ? '/' : mount));
+        const transport = app.transport && typeof app.transport === 'object' ? Object.entries(app.transport) : [];
+        const deps = Array.isArray(app.depends) ? app.depends : [];
+        const badges = [
+          `<span class="rounded-lg bg-white/8 px-2 py-0.5 font-mono text-[11px] text-slate-300">${esc(mount)}</span>`,
+          app.theme ? `<span class="rounded-lg bg-white/6 px-2 py-0.5 text-[11px] text-slate-400">${esc(app.theme)}</span>` : '',
+          ...transport.map(([k, v]) => `<span class="rounded-lg bg-sky-400/12 px-2 py-0.5 text-[11px] text-sky-200">${esc(k)} &rarr; ${esc(v)}</span>`),
+          ...deps.filter(d => !transport.some(([, v]) => v === d)).map(d => `<span class="rounded-lg bg-amber-400/12 px-2 py-0.5 text-[11px] text-amber-200">dep: ${esc(d)}</span>`),
+        ].filter(Boolean).join('');
+        return `<div class="group flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition ${active ? 'border-violet-400/60 bg-violet-500/12 shadow-[0_0_24px_rgba(139,92,246,.16)]' : 'border-white/10 bg-white/[.03] hover:border-white/25 hover:bg-white/[.06]'}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="h-2 w-2 shrink-0 rounded-full ${active ? 'bg-violet-400' : 'bg-emerald-400/75'}"></span>
+                <span class="truncate text-sm font-bold text-white">${esc(app.name || app.package)}</span>
+              </div>
+              <div class="mt-0.5 truncate font-mono text-[11px] text-slate-400">${esc(app.package)}</div>
+            </div>
+            <a href="${esc(openUrl)}" target="_blank" rel="noopener" class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/15 hover:text-white">Open &#8599;</a>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${badges}</div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-500">v${esc(app.version_name || '1.0.0')}</span>
+            ${active
+              ? '<span class="rounded-lg bg-violet-400/20 px-2.5 py-1 text-[11px] font-bold text-violet-200">Inspecting</span>'
+              : `<button type="button" onclick="window.__pinxSwitchWorkspaceApp && window.__pinxSwitchWorkspaceApp(${JSON.stringify(app.package)})" class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-violet-300/40 hover:bg-violet-500/20 hover:text-white">Inspect</button>`}
+          </div>
+        </div>`;
+      }).join('');
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+          <div class="flex items-center gap-3">
+            <span class="grid h-10 w-10 place-items-center rounded-2xl border border-violet-300/25 bg-violet-500/15 text-violet-200">${icon('package', 'h-5 w-5')}</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-black text-white">Workspace: ${esc(ws.name || 'workspace')}</h2>
+                <span class="rounded-full bg-violet-400/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-violet-200">${esc(ws.mode || 'gateway')}</span>
+                <span class="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">${esc(ws.apps_count || state.apps.length)} apps</span>
+                ${ws.shared_db ? '<span class="rounded-full bg-teal-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-200">Shared DevDB</span>' : ''}
+              </div>
+              <div class="mt-0.5 font-mono text-xs text-slate-400">${esc(ws.root || '')}</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid grid-cols-3 gap-3 max-2xl:grid-cols-2 max-md:grid-cols-1">${cards}</div>
+      `;
+    }
+
+    window.__pinxSwitchWorkspaceApp = (pkg) => {
+      if (!pkg || pkg === state.activePackage) return;
+      runWithLoading('Switching app', 'Reloading Inspector for ' + pkg + '.', () => switchApp(pkg), 'App context updated.');
+    };
 
     function resetAppScopedState() {
       state.loaded = {};
@@ -405,6 +477,10 @@
       $('runtimeUrl').textContent = location.origin;
       $('phpVersion').textContent = 'PHP ' + summary.stats.php;
       $('pincoreVersion').textContent = 'Pincore v' + (summary.stats.pincore_version || 'unknown');
+      if (summary.workspace && summary.workspace.enabled) {
+        state.workspace = summary.workspace;
+      }
+      renderWorkspacePanel();
       renderAppProfile(summary.app || {});
       $('overview').innerHTML = `
         ${inspectorMetric('Tables', summary.database.table_count, 'available', 'violet', 'M4 34 C14 28 20 31 30 22 C38 15 44 17 56 10')}
