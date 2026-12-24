@@ -1,10 +1,10 @@
 /* Pinx Inspector product UI layer. Keep this file small, semantic, and dependency-free. */
 :root {
   --pinx-bg: #050914;
-  --pinx-panel: rgba(9, 19, 32, .92);
+  --pinx-panel: rgba(9, 19, 32, .94);
   --pinx-panel-soft: rgba(255, 255, 255, .045);
-  --pinx-border: rgba(255, 255, 255, .10);
-  --pinx-border-strong: rgba(167, 139, 250, .34);
+  --pinx-border: rgba(255, 255, 255, .095);
+  --pinx-border-strong: rgba(167, 139, 250, .38);
   --pinx-text: #e5edf7;
   --pinx-muted: #94a3b8;
   --pinx-dim: #64748b;
@@ -13,6 +13,12 @@
   --pinx-success: #34d399;
   --pinx-danger: #fb7185;
   --pinx-warning: #fbbf24;
+  --pinx-sidebar-w: 268px;
+  --pinx-tables-w: 276px;
+  --pinx-drawer-w: 560px;
+  --pinx-query-split: 50%;
+  --pinx-scrollbar-thumb: rgba(148, 163, 184, .38);
+  --pinx-scrollbar-track: rgba(5, 9, 20, .35);
 }
 
 html {
@@ -21,6 +27,545 @@ html {
 
 body {
   letter-spacing: 0;
+}
+
+body.pinx-resizing,
+body.pinx-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* Modern scrollbar styling (Baseline + WebKit fallback) */
+.pinx-scroller,
+.pinx-main-sidebar,
+.ux-scroll,
+#tableBrowsePanel,
+#queryResults,
+#detailDrawerBody {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pinx-scrollbar-thumb) var(--pinx-scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .pinx-scroller,
+  .pinx-main-sidebar,
+  .ux-scroll,
+  #tableBrowsePanel,
+  #queryResults,
+  #detailDrawerBody {
+    scrollbar-width: auto;
+  }
+
+  .pinx-scroller::-webkit-scrollbar,
+  .pinx-main-sidebar::-webkit-scrollbar,
+  .ux-scroll::-webkit-scrollbar,
+  #tableBrowsePanel::-webkit-scrollbar,
+  #queryResults::-webkit-scrollbar,
+  #detailDrawerBody::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .pinx-scroller::-webkit-scrollbar-thumb,
+  .pinx-main-sidebar::-webkit-scrollbar-thumb,
+  .ux-scroll::-webkit-scrollbar-thumb,
+  #tableBrowsePanel::-webkit-scrollbar-thumb,
+  #queryResults::-webkit-scrollbar-thumb,
+  #detailDrawerBody::-webkit-scrollbar-thumb {
+    background: var(--pinx-scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .pinx-scroller::-webkit-scrollbar-track,
+  .pinx-main-sidebar::-webkit-scrollbar-track,
+  .ux-scroll::-webkit-scrollbar-track,
+  #tableBrowsePanel::-webkit-scrollbar-track,
+  #queryResults::-webkit-scrollbar-track,
+  #detailDrawerBody::-webkit-scrollbar-track {
+    background: var(--pinx-scrollbar-track);
+  }
+}
+
+.pinx-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main resizable shell */
+.pinx-shell {
+  grid-template-columns: var(--pinx-sidebar-w) minmax(0, 1fr);
+}
+
+body.pinx-sidebar-collapsed .pinx-shell {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+body.pinx-sidebar-collapsed .pinx-main-sidebar {
+  overflow: hidden;
+  padding: 0;
+  border-right-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Resizable Database Tables Split */
+.pinx-db-split {
+  display: grid;
+  grid-template-columns: var(--pinx-tables-w) 10px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.pinx-db-split.is-tables-collapsed {
+  grid-template-columns: 0px 0px minmax(0, 1fr);
+}
+
+.pinx-db-split.is-tables-collapsed .pinx-db-sidebar,
+.pinx-db-split.is-tables-collapsed #dbTablesResizer {
+  display: none;
+}
+
+/* Database Focus / Fullscreen Mode */
+body.pinx-db-focus .pinx-main-sidebar,
+body.pinx-db-focus .pinx-topbar,
+body.pinx-db-focus .pinx-db-page-head {
+  display: none !important;
+}
+
+body.pinx-db-focus .pinx-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body.pinx-db-focus #inspectorMain {
+  padding: .65rem !important;
+}
+
+body.pinx-db-focus .view {
+  max-width: none !important;
+}
+
+body.pinx-db-focus .pinx-db-sidebar,
+body.pinx-db-focus .pinx-db-workspace {
+  height: calc(100dvh - 1.3rem);
+  min-height: calc(100dvh - 1.3rem);
+}
+
+/* Resizable Query Split */
+.pinx-query-split {
+  display: grid;
+  grid-template-columns: minmax(320px, var(--pinx-query-split)) 10px minmax(320px, 1fr);
+  align-items: stretch;
+}
+
+.pinx-query-split.is-results-expanded {
+  grid-template-columns: 0px 0px minmax(0, 1fr);
+}
+
+.pinx-query-split.is-results-expanded #queryBuilderPane,
+.pinx-query-split.is-results-expanded #querySplitResizer {
+  display: none;
+}
+
+.pinx-query-split.is-results-expanded #queryResults {
+  max-height: 75vh;
+}
+
+/* Drag Resizers */
+.pinx-resizer {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 20;
+}
+
+.pinx-resizer::after {
+  content: "";
+  position: absolute;
+  inset-block: 14%;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(148, 163, 184, .18);
+  transition: background-color .15s ease, width .15s ease, inset-block .15s ease, box-shadow .15s ease;
+}
+
+.pinx-resizer:hover::after,
+.pinx-resizer:focus-visible::after,
+.pinx-resizer.is-active::after {
+  inset-block: 6%;
+  width: 4px;
+  background: rgba(167, 139, 250, .85);
+  box-shadow: 0 0 14px rgba(139, 92, 246, .55);
+}
+
+.pinx-resizer-v {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 10px;
+}
+
+.pinx-resizer-col {
+  width: 10px;
+  min-height: 100%;
+}
+
+.pinx-resizer-drawer {
+  position: absolute;
+  top: 0;
+  left: -5px;
+  bottom: 0;
+  width: 10px;
+}
+
+/* Resizable Drawer & Expandable Modal Windows */
+.pinx-drawer-panel {
+  width: min(var(--pinx-drawer-w), 100vw);
+  transition: width .12s ease;
+}
+
+body.pinx-resizing .pinx-drawer-panel {
+  transition: none;
+}
+
+.pinx-drawer-panel.is-expanded {
+  width: min(94vw, 1400px) !important;
+}
+
+.pinx-modal-window {
+  transition: max-width .18s ease, height .18s ease, border-radius .18s ease;
+}
+
+.pinx-modal-window.is-expanded {
+  max-width: 96vw !important;
+  width: 96vw !important;
+  height: 92dvh !important;
+  max-height: 92dvh !important;
+  border-radius: 1.15rem !important;
+}
+
+/* Studio Data Table (Browse) */
+.pinx-table-scroll {
+  position: relative;
+  overflow: auto;
+  max-height: clamp(380px, 60dvh, 760px);
+}
+
+body.pinx-db-focus .pinx-table-scroll {
+  max-height: none;
+  flex: 1 1 auto;
+}
+
+.pinx-data-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.pinx-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(11, 21, 36, .96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+  border-right: 1px solid rgba(255, 255, 255, .05);
+  user-select: none;
+}
+
+.pinx-data-table thead th:has(> .pinx-sort-btn) {
+  padding: 0;
+}
+
+.pinx-sort-btn {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .6rem .85rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pinx-sort-btn:hover {
+  background: rgba(255, 255, 255, .04);
+  transform: none;
+}
+
+.pinx-sort-indicator {
+  flex: 0 0 auto;
+  font-size: .7rem;
+  opacity: .3;
+  transition: opacity .15s ease, color .15s ease;
+}
+
+.pinx-sort-btn:hover .pinx-sort-indicator {
+  opacity: .7;
+}
+
+.pinx-data-table th[aria-sort="ascending"] .pinx-sort-indicator,
+.pinx-data-table th[aria-sort="descending"] .pinx-sort-indicator {
+  opacity: 1;
+  color: var(--pinx-accent-2);
+}
+
+.pinx-data-table th[aria-sort="ascending"] .pinx-sort-indicator::after {
+  content: "▲";
+}
+
+.pinx-data-table th[aria-sort="descending"] .pinx-sort-indicator::after {
+  content: "▼";
+}
+
+.pinx-data-table th:not([aria-sort]) .pinx-sort-indicator::after {
+  content: "⇅";
+}
+
+.pinx-col-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 12;
+}
+
+.pinx-col-resizer:hover,
+.pinx-col-resizer.is-active {
+  background: rgba(167, 139, 250, .55);
+}
+
+.pinx-data-table tbody tr {
+  transition: background-color .1s ease;
+}
+
+.pinx-data-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, .016);
+}
+
+.pinx-data-table tbody tr:hover {
+  background: rgba(139, 92, 246, .09);
+}
+
+.pinx-data-table tbody tr.is-selected {
+  background: rgba(139, 92, 246, .16);
+}
+
+.pinx-data-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  border-right: 1px solid rgba(255, 255, 255, .04);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sticky left checkbox & sticky right actions columns */
+.pinx-sticky-left {
+  position: sticky !important;
+  left: 0;
+  z-index: 11;
+  background: rgba(9, 19, 32, .97);
+}
+
+.pinx-data-table thead th.pinx-sticky-left {
+  z-index: 15;
+  background: rgba(11, 21, 36, .98);
+}
+
+.pinx-sticky-right {
+  position: sticky !important;
+  right: 0;
+  z-index: 11;
+  background: rgba(9, 19, 32, .97);
+  box-shadow: -10px 0 20px rgba(0, 0, 0, .28);
+}
+
+.pinx-data-table thead th.pinx-sticky-right {
+  z-index: 15;
+  background: rgba(11, 21, 36, .98);
+}
+
+/* Density modes */
+.pinx-density-compact .pinx-data-table td {
+  padding: .35rem .7rem;
+  font-size: .78rem;
+}
+
+.pinx-density-comfortable .pinx-data-table td {
+  padding: .62rem .85rem;
+  font-size: .84rem;
+}
+
+.pinx-density-relaxed .pinx-data-table td {
+  padding: .92rem .95rem;
+  font-size: .88rem;
+}
+
+/* Typed cell badges */
+.pinx-cell-null {
+  display: inline-block;
+  border-radius: .4rem;
+  border: 1px dashed rgba(148, 163, 184, .28);
+  padding: .05rem .4rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.pinx-cell-bool {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border-radius: 999px;
+  padding: .1rem .5rem;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.pinx-cell-bool-true {
+  background: rgba(52, 211, 153, .14);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, .28);
+}
+
+.pinx-cell-bool-false {
+  background: rgba(148, 163, 184, .10);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, .22);
+}
+
+.pinx-cell-json-btn {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: .35rem;
+  border-radius: .5rem;
+  border: 1px solid rgba(34, 211, 238, .25);
+  background: rgba(34, 211, 238, .08);
+  padding: .12rem .45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .75rem;
+  color: #a5f3fc;
+}
+
+.pinx-cell-json-btn:hover {
+  background: rgba(34, 211, 238, .18);
+  transform: none;
+}
+
+.pinx-cell-text-btn {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pinx-cell-text-btn:hover {
+  color: #ffffff;
+  text-decoration: underline dotted rgba(167, 139, 250, .7);
+  transform: none;
+}
+
+/* Segmented control & Column Picker Popover */
+.pinx-seg {
+  display: inline-flex;
+  align-items: center;
+  border-radius: .75rem;
+  border: 1px solid var(--pinx-border);
+  background: rgba(0, 0, 0, .28);
+  padding: .15rem;
+  gap: .15rem;
+}
+
+.pinx-seg button {
+  border-radius: .55rem;
+  padding: .28rem .58rem;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--pinx-muted);
+}
+
+.pinx-seg button.is-active {
+  background: rgba(139, 92, 246, .28);
+  color: #ffffff;
+}
+
+.pinx-seg button:hover {
+  transform: none;
+  color: #ffffff;
+}
+
+.pinx-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .45rem);
+  z-index: 40;
+  width: min(300px, 86vw);
+  border-radius: 1.1rem;
+  border: 1px solid var(--pinx-border-strong);
+  background: #0a1425;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .62);
+}
+
+.pinx-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding: .65rem .75rem;
+  border-radius: .95rem;
+  border: 1px solid rgba(167, 139, 250, .22);
+  background: rgba(139, 92, 246, .06);
+}
+
+.pinx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  .pinx-db-split,
+  .pinx-query-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .pinx-resizer-col {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .pinx-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pinx-resizer-v {
+    display: none;
+  }
 }
 
 button,

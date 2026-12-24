@@ -1325,7 +1325,104 @@ function devdb_json_tables_payload(string $root): array
     ];
 }
 
-function devdb_json_table_payload(string $root, string $table, int $limit, int $offset, string $search): array
+function table_query_options(): array
+{
+    $sort = trim((string) ($_GET['sort'] ?? ''));
+    $dir = strtolower(trim((string) ($_GET['dir'] ?? 'asc'))) === 'desc' ? 'desc' : 'asc';
+    $filterCol = trim((string) ($_GET['filter_col'] ?? ''));
+    $filterOp = strtolower(trim((string) ($_GET['filter_op'] ?? 'contains')));
+    $allowedOps = ['contains', 'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'null', 'not_null'];
+    if (!in_array($filterOp, $allowedOps, true)) {
+        $filterOp = 'contains';
+    }
+    $filterVal = (string) ($_GET['filter_val'] ?? '');
+
+    return [
+        'sort' => $sort,
+        'dir' => $dir,
+        'filter_col' => $filterCol,
+        'filter_op' => $filterOp,
+        'filter_val' => $filterVal,
+    ];
+}
+
+function devdb_json_matches_filter(array $row, string $col, string $op, string $val): bool
+{
+    $raw = $row[$col] ?? null;
+    if ($op === 'null') {
+        return $raw === null || $raw === '';
+    }
+    if ($op === 'not_null') {
+        return $raw !== null && $raw !== '';
+    }
+
+    $str = is_array($raw) || is_object($raw)
+        ? (json_encode($raw, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '')
+        : (string) ($raw ?? '');
+
+    if ($op === 'contains') {
+        return $val === '' || str_contains(mb_strtolower($str), mb_strtolower($val));
+    }
+    if ($op === 'eq') {
+        return is_numeric($raw) && is_numeric($val) ? ((float) $raw == (float) $val) : mb_strtolower($str) === mb_strtolower($val);
+    }
+    if ($op === 'neq') {
+        return is_numeric($raw) && is_numeric($val) ? ((float) $raw != (float) $val) : mb_strtolower($str) !== mb_strtolower($val);
+    }
+
+    $cmp = is_numeric($raw) && is_numeric($val)
+        ? ((float) $raw <=> (float) $val)
+        : strnatcasecmp($str, $val);
+
+    return match ($op) {
+        'gt' => $cmp > 0,
+        'gte' => $cmp >= 0,
+        'lt' => $cmp < 0,
+        'lte' => $cmp <= 0,
+        default => true,
+    };
+}
+
+function build_pdo_filter_clause(string $driver, array $columns, string $col, string $op, string $val, array &$params): ?string
+{
+    if ($col === '' || !isset($columns[$col])) {
+        return null;
+    }
+
+    $quotedCol = quote_identifier_for($driver, $col);
+    if ($op === 'null') {
+        return '(' . $quotedCol . ' IS NULL OR CAST(' . $quotedCol . ' AS ' . ($driver === 'mysql' ? 'CHAR' : 'TEXT') . ') = \'\')';
+    }
+    if ($op === 'not_null') {
+        return '(' . $quotedCol . ' IS NOT NULL AND CAST(' . $quotedCol . ' AS ' . ($driver === 'mysql' ? 'CHAR' : 'TEXT') . ') <> \'\')';
+    }
+    if ($val === '' && $op === 'contains') {
+        return null;
+    }
+    if ($op === 'contains') {
+        $castType = $driver === 'pgsql' || $driver === 'sqlite' ? 'TEXT' : 'CHAR';
+        $params[] = '%' . $val . '%';
+        return 'CAST(' . $quotedCol . ' AS ' . $castType . ') LIKE ?';
+    }
+
+    $sqlOp = match ($op) {
+        'eq' => '=',
+        'neq' => '!=',
+        'gt' => '>',
+        'gte' => '>=',
+        'lt' => '<',
+        'lte' => '<=',
+        default => null,
+    };
+    if ($sqlOp === null) {
+        return null;
+    }
+
+    $params[] = $val;
+    return $quotedCol . ' ' . $sqlOp . ' ?';
+}
+
+function devdb_json_table_payload(string $root, string $table, int $limit, int $offset, string $search, array $opts = []): array
 {
     $schema = json_file(devdb_path($root) . '/schema.json', ['tables' => []]);
     $meta = $schema['tables'][$table] ?? null;
@@ -1333,6 +1430,7 @@ function devdb_json_table_payload(string $root, string $table, int $limit, int $
         throw new RuntimeException('Table "' . $table . '" does not exist.');
     }
 
+    $columns = is_array($meta['columns'] ?? null) ? $meta['columns'] : [];
     $rows = json_file(devdb_path($root) . '/data/' . safe_table_file($table) . '.json', []);
     if ($search !== '') {
         $needle = mb_strtolower($search);
@@ -1341,16 +1439,53 @@ function devdb_json_table_payload(string $root, string $table, int $limit, int $
         }));
     }
 
+    $filterCol = (string) ($opts['filter_col'] ?? '');
+    $filterOp = (string) ($opts['filter_op'] ?? 'contains');
+    $filterVal = (string) ($opts['filter_val'] ?? '');
+    if ($filterCol !== '' && ($columns === [] || isset($columns[$filterCol]))) {
+        $rows = array_values(array_filter($rows, static fn (array $row): bool => devdb_json_matches_filter($row, $filterCol, $filterOp, $filterVal)));
+    }
+
+    $sort = (string) ($opts['sort'] ?? '');
+    $dir = strtolower((string) ($opts['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+    if ($sort !== '' && ($columns === [] || isset($columns[$sort]))) {
+        $factor = $dir === 'desc' ? -1 : 1;
+        usort($rows, static function (array $a, array $b) use ($sort, $factor): int {
+            $va = $a[$sort] ?? null;
+            $vb = $b[$sort] ?? null;
+            if ($va === $vb) {
+                return 0;
+            }
+            if ($va === null) {
+                return 1 * $factor;
+            }
+            if ($vb === null) {
+                return -1 * $factor;
+            }
+            if (is_numeric($va) && is_numeric($vb)) {
+                return ((float) $va <=> (float) $vb) * $factor;
+            }
+            $sa = is_scalar($va) ? (string) $va : (json_encode($va) ?: '');
+            $sb = is_scalar($vb) ? (string) $vb : (json_encode($vb) ?: '');
+            return strnatcasecmp($sa, $sb) * $factor;
+        });
+    } else {
+        $sort = '';
+    }
+
     return [
         'engine' => 'devdb-json',
         'table' => $table,
-        'columns' => $meta['columns'] ?? [],
+        'columns' => $columns,
         'indexes' => $meta['indexes'] ?? [],
-        'relations' => table_relations_payload($root, 'devdb-json', $table, $meta['columns'] ?? [], $meta['foreign_keys'] ?? []),
+        'relations' => table_relations_payload($root, 'devdb-json', $table, $columns, $meta['foreign_keys'] ?? []),
         'primary_key' => $meta['primary_key'] ?? null,
         'row_count' => count($rows),
         'limit' => $limit,
         'offset' => $offset,
+        'sort' => $sort,
+        'dir' => $dir,
+        'filter' => ['col' => $filterCol, 'op' => $filterOp, 'val' => $filterVal],
         'rows' => array_slice($rows, $offset, $limit),
     ];
 }
@@ -1362,13 +1497,14 @@ function table_payload(string $root, string $table, int $limit, int $offset): ar
     }
 
     $search = trim((string) ($_GET['q'] ?? ''));
+    $opts = table_query_options();
 
     return match (engine($root)) {
-        'mysql' => pdo_table_payload($root, 'mysql', $table, $limit, $offset, $search),
-        'pgsql' => pdo_table_payload($root, 'pgsql', $table, $limit, $offset, $search),
-        'sqlite' => pdo_table_payload($root, 'sqlite', $table, $limit, $offset, $search),
-        'devdb-sqlite' => devdb_sqlite_table_payload($root, $table, $limit, $offset, $search),
-        default => devdb_json_table_payload($root, $table, $limit, $offset, $search),
+        'mysql' => pdo_table_payload($root, 'mysql', $table, $limit, $offset, $search, $opts),
+        'pgsql' => pdo_table_payload($root, 'pgsql', $table, $limit, $offset, $search, $opts),
+        'sqlite' => pdo_table_payload($root, 'sqlite', $table, $limit, $offset, $search, $opts),
+        'devdb-sqlite' => devdb_sqlite_table_payload($root, $table, $limit, $offset, $search, $opts),
+        default => devdb_json_table_payload($root, $table, $limit, $offset, $search, $opts),
     };
 }
 
@@ -3368,7 +3504,7 @@ function pdo_tables_payload(string $root, string $driver): array
     ];
 }
 
-function pdo_table_payload(string $root, string $driver, string $table, int $limit, int $offset, string $search): array
+function pdo_table_payload(string $root, string $driver, string $table, int $limit, int $offset, string $search, array $opts = []): array
 {
     $pdo = pdo_for_connection($root, $driver);
     $columns = pdo_columns($pdo, $driver, $table);
@@ -3377,7 +3513,7 @@ function pdo_table_payload(string $root, string $driver, string $table, int $lim
     }
 
     $quoted = quote_identifier_for($driver, $table);
-    $where = '';
+    $clauses = [];
     $params = [];
     if ($search !== '') {
         $likes = [];
@@ -3386,14 +3522,35 @@ function pdo_table_payload(string $root, string $driver, string $table, int $lim
             $likes[] = 'CAST(' . quote_identifier_for($driver, (string) $column) . ' AS ' . $castType . ') LIKE ?';
             $params[] = '%' . $search . '%';
         }
-        $where = $likes !== [] ? ' WHERE ' . implode(' OR ', $likes) : '';
+        if ($likes !== []) {
+            $clauses[] = '(' . implode(' OR ', $likes) . ')';
+        }
+    }
+
+    $filterCol = (string) ($opts['filter_col'] ?? '');
+    $filterOp = (string) ($opts['filter_op'] ?? 'contains');
+    $filterVal = (string) ($opts['filter_val'] ?? '');
+    $filterClause = build_pdo_filter_clause($driver, $columns, $filterCol, $filterOp, $filterVal, $params);
+    if ($filterClause !== null) {
+        $clauses[] = $filterClause;
+    }
+
+    $where = $clauses !== [] ? ' WHERE ' . implode(' AND ', $clauses) : '';
+
+    $sort = (string) ($opts['sort'] ?? '');
+    $dir = strtolower((string) ($opts['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+    $orderBy = '';
+    if ($sort !== '' && isset($columns[$sort])) {
+        $orderBy = ' ORDER BY ' . quote_identifier_for($driver, $sort) . ' ' . strtoupper($dir);
+    } else {
+        $sort = '';
     }
 
     $countStatement = $pdo->prepare('SELECT COUNT(*) AS count FROM ' . $quoted . $where);
     $countStatement->execute($params);
     $count = (int) $countStatement->fetch()['count'];
 
-    $statement = $pdo->prepare('SELECT * FROM ' . $quoted . $where . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
+    $statement = $pdo->prepare('SELECT * FROM ' . $quoted . $where . $orderBy . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
     $statement->execute($params);
 
     return [
@@ -3406,6 +3563,9 @@ function pdo_table_payload(string $root, string $driver, string $table, int $lim
         'row_count' => $count,
         'limit' => $limit,
         'offset' => $offset,
+        'sort' => $sort,
+        'dir' => $dir,
+        'filter' => ['col' => $filterCol, 'op' => $filterOp, 'val' => $filterVal],
         'rows' => $statement->fetchAll(),
     ];
 }
@@ -3629,7 +3789,7 @@ function devdb_sqlite_tables_payload(string $root): array
     ];
 }
 
-function devdb_sqlite_table_payload(string $root, string $table, int $limit, int $offset, string $search): array
+function devdb_sqlite_table_payload(string $root, string $table, int $limit, int $offset, string $search, array $opts = []): array
 {
     $pdo = sqlite_pdo($root);
     $columns = sqlite_columns($pdo, $table);
@@ -3638,7 +3798,7 @@ function devdb_sqlite_table_payload(string $root, string $table, int $limit, int
     }
 
     $quoted = quote_identifier($table);
-    $where = '';
+    $clauses = [];
     $params = [];
     if ($search !== '') {
         $likes = [];
@@ -3646,25 +3806,49 @@ function devdb_sqlite_table_payload(string $root, string $table, int $limit, int
             $likes[] = 'CAST(' . quote_identifier((string) $column) . ' AS TEXT) LIKE ?';
             $params[] = '%' . $search . '%';
         }
-        $where = $likes !== [] ? ' WHERE ' . implode(' OR ', $likes) : '';
+        if ($likes !== []) {
+            $clauses[] = '(' . implode(' OR ', $likes) . ')';
+        }
+    }
+
+    $filterCol = (string) ($opts['filter_col'] ?? '');
+    $filterOp = (string) ($opts['filter_op'] ?? 'contains');
+    $filterVal = (string) ($opts['filter_val'] ?? '');
+    $filterClause = build_pdo_filter_clause('sqlite', $columns, $filterCol, $filterOp, $filterVal, $params);
+    if ($filterClause !== null) {
+        $clauses[] = $filterClause;
+    }
+
+    $where = $clauses !== [] ? ' WHERE ' . implode(' AND ', $clauses) : '';
+
+    $sort = (string) ($opts['sort'] ?? '');
+    $dir = strtolower((string) ($opts['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+    $orderBy = '';
+    if ($sort !== '' && isset($columns[$sort])) {
+        $orderBy = ' ORDER BY ' . quote_identifier($sort) . ' ' . strtoupper($dir);
+    } else {
+        $sort = '';
     }
 
     $countStatement = $pdo->prepare('SELECT COUNT(*) AS count FROM ' . $quoted . $where);
     $countStatement->execute($params);
     $count = (int) $countStatement->fetch()['count'];
-    $statement = $pdo->prepare('SELECT * FROM ' . $quoted . $where . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
+    $statement = $pdo->prepare('SELECT * FROM ' . $quoted . $where . $orderBy . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
     $statement->execute($params);
 
     return [
         'engine' => 'devdb-sqlite',
         'table' => $table,
         'columns' => $columns,
-        'indexes' => [],
+        'indexes' => pdo_indexes($pdo, 'sqlite', $table),
         'relations' => table_relations_payload($root, 'devdb-sqlite', $table, $columns, pdo_relations($pdo, 'sqlite', $table, $columns)),
         'primary_key' => sqlite_primary_key($columns),
         'row_count' => $count,
         'limit' => $limit,
         'offset' => $offset,
+        'sort' => $sort,
+        'dir' => $dir,
+        'filter' => ['col' => $filterCol, 'op' => $filterOp, 'val' => $filterVal],
         'rows' => $statement->fetchAll(),
     ];
 }
@@ -7954,6 +8138,16 @@ function inspector_icon(string $name, string $class = 'h-4 w-4'): string
         'stethoscope' => '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.3.3 0 1 0 .2.3"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
         'table' => '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
         'terminal' => '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+        'search' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        'x' => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'maximize-2' => '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+        'minimize-2' => '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+        'panel-left' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+        'columns' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+        'filter' => '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+        'plus' => '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'copy' => '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        'eye' => '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
     ];
 
     $body = $icons[$name] ?? $icons['activity'];

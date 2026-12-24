@@ -1,4 +1,4 @@
-    const state = { selected: null, selectedRowKeys: [], selectedTables: [], editingRowKey: null, limit: 50, offset: 0, search: '', tableFilter: '', view: 'dashboard', tables: [], database: null, selectedConnectionIndex: 0, connectionDetailTab: 'details', fkPreviewEnabled: false, fkSelectedFields: {}, fkLookupCache: {}, fkPreviewForTable: '', schemaBuilder: { mode: 'table', table: '', timestamps: true, softDeletes: false, createInDatabase: true, saveMigration: false, columns: [], previewCode: '', previewFilename: '' }, queryTable: '', queryColumns: [], querySelectedColumns: [], queryConditions: [], queryRows: [], queryBuilderMode: 'builder', queryPanelTab: 'results', queryLastPayload: null, queryLastExecutedAt: '', queryHistory: [], queryRawSql: '', queryRawResult: null, savedQueries: [], routes: null, routeSearch: '', routeGroup: 'all', selectedRoute: 0, selectedAction: 0, flow: null, flowSearch: '', flowTab: 'flow', flowType: 'all', flowStatus: 'all', flowGroup: 'web', selectedFlow: 0, migrations: null, migrationSearch: '', migrationStatus: 'all', selectedMigration: 0, migrationDetailTab: 'sql', migrationActionMenu: null, patches: null, patchSearch: '', patchStatus: 'all', selectedPatch: 0, patchActionMenu: null, setup: null, setupOptions: { deps: true, frontend: true, seed: false, patch: true }, setupRunning: false, schedule: null, scheduleSearch: '', scheduleStatus: 'all', selectedSchedule: 0, logs: null, logSearch: '', logLevel: 'all', selectedLog: 0, logLive: false, themes: null, themeSearch: '', selectedTheme: 0, users: null, userSearch: '', userStatus: 'all', selectedUser: 0, lastLogin: null, pinker: null, pinkerTab: 'overview', build: null, views: null, viewSearch: '', viewType: 'all', selectedView: 0, viewEditing: false, lang: null, langSearch: '', langScope: 'all', langLocale: 'all', langSyncReference: 'en', selectedLang: 0, langEditing: false, env: null, config: null, configSearch: '', configCategory: 'all', selectedConfig: 0, configEditing: false, busy: false, ready: false, loaded: {}, loading: {}, platform: false, locked: false, selectable: false, activePackage: '', apps: [], workspace: null };
+    const state = { selected: null, selectedRowKeys: [], selectedTables: [], editingRowKey: null, limit: 50, offset: 0, search: '', tableSort: '', tableDir: 'asc', tableFilterCol: '', tableFilterOp: 'contains', tableFilterVal: '', tableFilterOpen: false, tableDensity: 'comfortable', tableHiddenColumns: {}, tableColumnWidths: {}, tableActiveTab: 'browse', tableColumnPickerOpen: false, dbFocusMode: false, tableFilter: '', view: 'dashboard', tables: [], database: null, selectedConnectionIndex: 0, connectionDetailTab: 'details', fkPreviewEnabled: false, fkSelectedFields: {}, fkLookupCache: {}, fkPreviewForTable: '', schemaBuilder: { mode: 'table', table: '', timestamps: true, softDeletes: false, createInDatabase: true, saveMigration: false, columns: [], previewCode: '', previewFilename: '' }, queryTable: '', queryColumns: [], querySelectedColumns: [], queryConditions: [], queryRows: [], queryBuilderMode: 'builder', queryPanelTab: 'results', queryLastPayload: null, queryLastExecutedAt: '', queryHistory: [], queryRawSql: '', queryRawResult: null, savedQueries: [], routes: null, routeSearch: '', routeGroup: 'all', selectedRoute: 0, selectedAction: 0, flow: null, flowSearch: '', flowTab: 'flow', flowType: 'all', flowStatus: 'all', flowGroup: 'web', selectedFlow: 0, migrations: null, migrationSearch: '', migrationStatus: 'all', selectedMigration: 0, migrationDetailTab: 'sql', migrationActionMenu: null, patches: null, patchSearch: '', patchStatus: 'all', selectedPatch: 0, patchActionMenu: null, setup: null, setupOptions: { deps: true, frontend: true, seed: false, patch: true }, setupRunning: false, schedule: null, scheduleSearch: '', scheduleStatus: 'all', selectedSchedule: 0, logs: null, logSearch: '', logLevel: 'all', selectedLog: 0, logLive: false, themes: null, themeSearch: '', selectedTheme: 0, users: null, userSearch: '', userStatus: 'all', selectedUser: 0, lastLogin: null, pinker: null, pinkerTab: 'overview', build: null, views: null, viewSearch: '', viewType: 'all', selectedView: 0, viewEditing: false, lang: null, langSearch: '', langScope: 'all', langLocale: 'all', langSyncReference: 'en', selectedLang: 0, langEditing: false, env: null, config: null, configSearch: '', configCategory: 'all', selectedConfig: 0, configEditing: false, busy: false, ready: false, loaded: {}, loading: {}, platform: false, locked: false, selectable: false, activePackage: '', apps: [], workspace: null };
     const $ = (id) => document.getElementById(id);
     const base = location.pathname.startsWith('/~inspector') ? '/~inspector' : '';
     const packageStorageKey = 'pinx.inspector.package';
@@ -48,6 +48,19 @@
       settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/>',
       shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.68 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/>',
       table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+      columns: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+      filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+      eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+      copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+      maximize: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+      minimize: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      panelLeft: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     };
     function icon(name, cls = 'h-4 w-4') {
       const body = iconPaths[name] || iconPaths.activity;
@@ -1399,6 +1412,13 @@
       state.selected = name;
       state.offset = 0;
       state.search = '';
+      state.tableSort = '';
+      state.tableDir = 'asc';
+      state.tableFilterCol = '';
+      state.tableFilterOp = 'contains';
+      state.tableFilterVal = '';
+      state.tableActiveTab = 'browse';
+      state.tableColumnPickerOpen = false;
       loadTable();
     }
 
@@ -1407,7 +1427,22 @@
       state.selectedRowKeys = [];
       if ($('content')) $('content').innerHTML = '';
       $('databaseContent').innerHTML = loadingPanel('Loading table', 'Reading schema and rows for ' + state.selected + '.');
-      const payload = await api('/api/table?name=' + encodeURIComponent(state.selected) + '&limit=' + state.limit + '&offset=' + state.offset + '&q=' + encodeURIComponent(state.search));
+      const params = new URLSearchParams({
+        name: state.selected,
+        limit: String(state.limit),
+        offset: String(state.offset),
+        q: state.search || '',
+      });
+      if (state.tableSort) {
+        params.set('sort', state.tableSort);
+        params.set('dir', state.tableDir || 'asc');
+      }
+      if (state.tableFilterCol) {
+        params.set('filter_col', state.tableFilterCol);
+        params.set('filter_op', state.tableFilterOp || 'contains');
+        params.set('filter_val', state.tableFilterVal ?? '');
+      }
+      const payload = await api('/api/table?' + params.toString());
       state.fkPreviewForTable = payload.table || state.selected;
       if (state.fkPreviewEnabled && (payload.relations || []).length) {
         await loadFkLookups(payload);
@@ -1543,16 +1578,56 @@
       if (state.tablePayload) renderTable(state.tablePayload);
     }
 
-    function browseCellHtml(payload, row, header) {
+    function isJsonLikeString(value) {
+      if (typeof value !== 'string') return false;
+      const trimmed = value.trim();
+      if (trimmed.length < 2) return false;
+      if (!((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']')))) return false;
+      try {
+        JSON.parse(trimmed);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function formattedCellInnerHtml(value, colMeta, rowIndex, header) {
+      if (value === null || value === undefined) {
+        return '<span class="pinx-cell-null">NULL</span>';
+      }
+      const type = String(colMeta?.type || '').toLowerCase();
+      if (typeof value === 'boolean' || (type.includes('bool') && (value === 0 || value === 1 || value === '0' || value === '1'))) {
+        const truthy = value === true || value === 1 || value === '1';
+        return '<span class="pinx-cell-bool ' + (truthy ? 'pinx-cell-bool-true' : 'pinx-cell-bool-false') + '">' + (truthy ? 'true' : 'false') + '</span>';
+      }
+      if (typeof value === 'object' || isJsonLikeString(value)) {
+        const compact = typeof value === 'string' ? value.trim() : JSON.stringify(value);
+        const preview = compact.length > 44 ? compact.slice(0, 44) + '…' : compact;
+        return '<button type="button" class="pinx-cell-json-btn" data-row-index="' + rowIndex + '" data-col="' + esc(header) + '" title="Click to inspect formatted JSON"><span>' + esc(preview) + '</span></button>';
+      }
+      const str = String(value);
+      if (str === '') {
+        return '<span class="text-xs italic text-slate-600">(empty)</span>';
+      }
+      if (str.length > 56) {
+        return '<button type="button" class="pinx-cell-text-btn" data-row-index="' + rowIndex + '" data-col="' + esc(header) + '" title="Click to inspect full text">' + esc(str) + '</button>';
+      }
+      const isNum = typeof value === 'number' || type.includes('int') || type.includes('decimal') || type.includes('float') || type.includes('double');
+      return isNum ? '<span class="pinx-num text-slate-100">' + esc(str) + '</span>' : esc(str);
+    }
+
+    function browseCellHtml(payload, row, header, rowIndex) {
       const relation = relationByFkColumn(payload, header);
       const value = row[header];
+      const colMeta = payload.columns?.[header] || {};
       if (state.fkPreviewEnabled && relation) {
         const related = relatedRowForFk(relation, value);
-        const label = value === null || value === undefined || value === '' ? '—' : cell(value);
+        const label = value === null || value === undefined || value === '' ? '<span class="pinx-cell-null">NULL</span>' : esc(value);
         const title = related ? 'Open related row from ' + relation.references_table : 'Related row not found';
-        return '<td class="max-w-[260px] truncate px-4 py-4 text-slate-200" title="' + esc(title) + '"><button type="button" class="fk-cell-btn inline-flex max-w-full items-center gap-1.5 rounded-lg border border-violet-300/25 bg-violet-500/10 px-2 py-1 text-left text-violet-100 hover:bg-violet-500/20" data-fk-column="' + esc(relation.column) + '" data-fk-value="' + esc(value ?? '') + '"><span class="truncate">' + label + '</span><span class="shrink-0 text-[10px] uppercase tracking-wide text-violet-300/80">fk</span></button></td>';
+        return '<td class="text-slate-200" title="' + esc(title) + '"><button type="button" class="fk-cell-btn inline-flex max-w-full items-center gap-1.5 rounded-lg border border-violet-300/25 bg-violet-500/10 px-2 py-0.5 text-left text-xs text-violet-100 hover:bg-violet-500/20" data-fk-column="' + esc(relation.column) + '" data-fk-value="' + esc(value ?? '') + '"><span class="truncate">' + label + '</span><span class="shrink-0 text-[10px] uppercase tracking-wide text-violet-300/80">fk</span></button></td>';
       }
-      return '<td class="max-w-[260px] truncate px-4 py-4 text-slate-200" title="' + esc(typeof value === 'object' ? JSON.stringify(value) : value) + '">' + cell(value) + '</td>';
+      const rawTitle = value === null || value === undefined ? 'NULL' : (typeof value === 'object' ? JSON.stringify(value) : String(value));
+      return '<td class="text-slate-200" title="' + esc(rawTitle.slice(0, 300)) + '">' + formattedCellInnerHtml(value, colMeta, rowIndex, header) + '</td>';
     }
 
     function previewCellHtml(relationPreview, row, payload) {
@@ -1603,32 +1678,61 @@
       document.body.classList.add('overflow-hidden');
     }
 
+    function allTableHeaders(payload) {
+      const schemaCols = Object.keys(payload.columns || {});
+      const rowCols = Array.from(new Set((payload.rows || []).flatMap(row => Object.keys(row || {}))));
+      return Array.from(new Set([...schemaCols, ...rowCols]));
+    }
+
+    function tableHiddenMap(tableName) {
+      if (!tableName) return {};
+      return state.tableHiddenColumns[tableName] || {};
+    }
+
+    function tableColumnWidth(tableName, col) {
+      const custom = state.tableColumnWidths[tableName]?.[col];
+      if (custom && custom >= 80) return custom;
+      const meta = state.tablePayload?.columns?.[col] || {};
+      const type = String(meta.type || '').toLowerCase();
+      if (col === 'id' || col.endsWith('_id')) return 105;
+      if (type.includes('bool')) return 100;
+      if (type.includes('int') || type.includes('decimal') || type.includes('float')) return 120;
+      if (type.includes('date') || type.includes('time')) return 175;
+      if (type.includes('text') || type.includes('json')) return 240;
+      return 175;
+    }
+
     function renderTable(payload) {
       state.tablePayload = payload;
       const columns = Object.keys(payload.columns || {});
-      const schemaRows = columns.map(name => {
-        const col = payload.columns[name] || {};
-        return '<tr><td><strong>' + esc(name) + '</strong></td><td>' + esc(col.type || '') + '</td><td>' + esc(col.nullable ? 'yes' : 'no') + '</td><td>' + esc(col.default ?? '') + '</td><td>' + esc(col.primary ? 'yes' : '') + '</td></tr>';
-      }).join('');
-      const rowHeaders = Array.from(new Set(payload.rows.flatMap(row => Object.keys(row || {}))));
-      const dataRows = payload.rows.map(row => '<tr>' + rowHeaders.map(key => '<td>' + cell(row[key]) + '</td>').join('') + '</tr>').join('');
-      let html = `
-        <div class="mb-4 flex items-center justify-between gap-3 max-lg:flex-col max-lg:items-start">
-          <div><h2 class="text-2xl font-bold">${esc(payload.table)}</h2><div class="text-sm text-slate-400">${payload.row_count} rows | primary key: ${esc(payload.primary_key || 'none')}</div></div>
-          <div class="flex flex-wrap gap-2"><input id="search" class="h-10 rounded-xl border border-white/10 bg-black/30 px-3 text-sm text-slate-100 outline-none focus:border-teal-300" placeholder="Search rows" value="${esc(state.search)}"><button class="rounded-xl bg-teal-300 px-3 py-2 text-sm font-bold text-slate-950" onclick="applySearch()">Search</button><button class="rounded-xl border border-white/10 px-3 py-2 text-sm" onclick="prevPage()">Prev</button><input id="limit" class="h-10 w-20 rounded-xl border border-white/10 bg-black/30 px-3 text-sm" type="number" min="1" max="500" value="${state.limit}"><button class="rounded-xl border border-white/10 px-3 py-2 text-sm" onclick="nextPage(${payload.row_count})">Next</button></div>
-        </div>
-        <div class="mb-4 grid grid-cols-2 gap-4 max-xl:grid-cols-1">
-          <div class="overflow-hidden rounded-3xl border border-white/10 bg-black/25"><div class="border-b border-white/10 px-4 py-3 font-bold">Schema</div><div class="overflow-auto"><table class="w-full text-left text-sm"><thead class="text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Name</th><th>Type</th><th>Nullable</th><th>Default</th><th>Primary</th></tr></thead><tbody class="divide-y divide-white/10">${schemaRows || '<tr><td colspan="5" class="px-4 py-6 text-slate-500">No columns</td></tr>'}</tbody></table></div></div>
-          <div class="overflow-hidden rounded-3xl border border-white/10 bg-black/25"><div class="border-b border-white/10 px-4 py-3 font-bold">Indexes</div><pre class="max-h-72 overflow-auto p-4 text-xs text-slate-300">${esc(JSON.stringify(payload.indexes || [], null, 2))}</pre></div>
-        </div>
-        <div class="overflow-hidden rounded-3xl border border-white/10 bg-black/25"><div class="flex items-center justify-between border-b border-white/10 px-4 py-3"><strong>Rows</strong><span class="text-xs text-slate-500">offset ${payload.offset}, limit ${payload.limit}</span></div><div class="overflow-auto"><table class="w-full text-left text-sm"><thead class="text-xs uppercase text-slate-500"><tr>${rowHeaders.map(h => '<th class="px-4 py-3">' + esc(h) + '</th>').join('')}</tr></thead><tbody class="divide-y divide-white/10">${dataRows || '<tr><td class="px-4 py-6 text-slate-500">No rows</td></tr>'}</tbody></table></div></div>
-      `;
-      html = tableWorkspaceHtml(payload, columns, rowHeaders);
+      const rowHeaders = allTableHeaders(payload);
       if ($('content')) $('content').innerHTML = '';
-      $('databaseContent').innerHTML = html;
+      $('databaseContent').innerHTML = tableWorkspaceHtml(payload, columns, rowHeaders);
       const tablePanel = $('databaseContent');
-      tablePanel.querySelector('#limit').onchange = (event) => { state.limit = Math.max(1, Math.min(500, Number(event.target.value || 50))); state.offset = 0; loadTable(); };
-      tablePanel.querySelector('#search').onkeydown = (event) => { if (event.key === 'Enter') applySearch(); };
+      const limitEl = tablePanel.querySelector('#limit');
+      if (limitEl) {
+        limitEl.onchange = (event) => {
+          state.limit = Math.max(1, Math.min(500, Number(event.target.value || 50)));
+          state.offset = 0;
+          loadTable();
+        };
+      }
+      const searchEl = tablePanel.querySelector('#search');
+      if (searchEl) {
+        searchEl.onkeydown = (event) => { if (event.key === 'Enter') applySearch(); };
+      }
+      const filterValEl = tablePanel.querySelector('#tableFilterVal');
+      if (filterValEl) {
+        filterValEl.onkeydown = (event) => { if (event.key === 'Enter') applyTableColumnFilter(); };
+      }
+      const filterOpEl = tablePanel.querySelector('#tableFilterOp');
+      if (filterOpEl && filterValEl) {
+        filterOpEl.onchange = () => {
+          const hideVal = filterOpEl.value === 'null' || filterOpEl.value === 'not_null';
+          filterValEl.disabled = hideVal;
+          filterValEl.classList.toggle('opacity-40', hideVal);
+        };
+      }
       tablePanel.querySelectorAll('.fk-preview-field').forEach((input) => {
         input.onchange = () => toggleFkPreviewField(input.dataset.fkColumn || '', input.dataset.fkField || '', input.checked);
       });
@@ -1640,87 +1744,497 @@
           openEditRowForm(key, index);
         });
       });
+      bindTableColumnResizers(tablePanel, payload.table);
+      if (state.tableActiveTab && state.tableActiveTab !== 'browse') {
+        renderTableTab(state.tableActiveTab);
+      }
     }
 
     function tableWorkspaceHtml(payload, columns, rowHeaders) {
       const rows = payload.rows || [];
-      const visibleHeaders = rowHeaders.slice(0, 8);
+      const tableName = payload.table || '';
+      const hidden = tableHiddenMap(tableName);
+      const visibleHeaders = rowHeaders.filter(h => !hidden[h]);
+      const hiddenCount = rowHeaders.length - visibleHeaders.length;
       const previewColumns = selectedFkPreviewColumns(payload);
       const primary = payload.primary_key || '';
       const colSpan = visibleHeaders.length + previewColumns.length + 2;
+      const activeSort = payload.sort || state.tableSort || '';
+      const activeDir = payload.dir || state.tableDir || 'asc';
+      const hasColFilter = !!state.tableFilterCol;
+      const density = state.tableDensity || 'comfortable';
+      const totalRows = Number(payload.row_count || 0);
+      const pageSize = Math.max(1, Number(payload.limit || state.limit || 50));
+      const currentPage = Math.floor(Number(payload.offset || 0) / pageSize) + 1;
+      const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+
       const dataRows = rows.map((row, rowIndex) => {
         const key = primary ? row[primary] : '';
         const disabled = key === undefined || key === null || key === '';
-        return '<tr class="table-data-row border-t border-white/10 hover:bg-white/[.035]" data-row-index="' + rowIndex + '" data-row-key="' + esc(key ?? '') + '" title="Double-click to edit">'
-          + '<td class="w-12 px-4 py-3"><input type="checkbox" class="table-row-checkbox h-4 w-4 rounded border-slate-600 bg-black/30 text-violet-500 focus:ring-violet-400" data-key="' + esc(key ?? '') + '" ' + (disabled ? 'disabled title="This row has no primary key value"' : '') + ' onchange="syncTableSelection()"></td>'
-          + visibleHeaders.map(header => browseCellHtml(payload, row, header)).join('')
+        return '<tr class="table-data-row" data-row-index="' + rowIndex + '" data-row-key="' + esc(key ?? '') + '" title="Double-click to edit">'
+          + '<td class="pinx-sticky-left text-center"><input type="checkbox" class="table-row-checkbox h-4 w-4 rounded border-slate-600 bg-black/30 text-violet-500 focus:ring-violet-400" data-key="' + esc(key ?? '') + '" ' + (disabled ? 'disabled title="This row has no primary key value"' : '') + ' onchange="syncTableSelection()"></td>'
+          + visibleHeaders.map(header => browseCellHtml(payload, row, header, rowIndex)).join('')
           + previewColumns.map(preview => previewCellHtml(preview, row, payload)).join('')
-          + '<td class="w-36 px-4 py-3 text-right"><div class="inline-flex gap-1.5">'
-          + '<button type="button" data-table-edit-key="' + esc(key ?? '') + '" data-row-index="' + rowIndex + '" ' + (disabled ? 'disabled' : '') + ' class="table-row-edit-btn rounded-lg border border-sky-300/20 bg-sky-500/10 px-2.5 py-1.5 text-xs font-bold text-sky-100 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40">Edit</button>'
-          + '<button type="button" data-table-delete-key="' + esc(key ?? '') + '" ' + (disabled ? 'disabled' : '') + ' class="table-row-delete-btn rounded-lg border border-rose-300/20 bg-rose-500/10 px-2.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40">Delete</button>'
+          + '<td class="pinx-sticky-right text-right"><div class="inline-flex items-center gap-1">'
+          + '<button type="button" data-row-index="' + rowIndex + '" title="Inspect row" aria-label="Inspect row" class="table-row-inspect-btn grid h-7 w-7 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-violet-500/20 hover:text-violet-100">' + icon('eye', 'h-3.5 w-3.5') + '</button>'
+          + '<button type="button" data-table-edit-key="' + esc(key ?? '') + '" data-row-index="' + rowIndex + '" ' + (disabled ? 'disabled' : '') + ' title="Edit row" aria-label="Edit row" class="table-row-edit-btn grid h-7 w-7 place-items-center rounded-lg border border-sky-300/20 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40">' + icon('edit', 'h-3.5 w-3.5') + '</button>'
+          + '<button type="button" data-table-delete-key="' + esc(key ?? '') + '" ' + (disabled ? 'disabled' : '') + ' title="Delete row" aria-label="Delete row" class="table-row-delete-btn grid h-7 w-7 place-items-center rounded-lg border border-rose-300/20 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40">' + icon('trash', 'h-3.5 w-3.5') + '</button>'
           + '</div></td></tr>';
       }).join('');
+
       const breadcrumb = $('tableBreadcrumb');
       if (breadcrumb) {
         breadcrumb.classList.remove('hidden');
         breadcrumb.classList.add('flex');
         const label = breadcrumb.querySelector('strong');
-        if (label) label.textContent = payload.table;
+        if (label) label.textContent = tableName;
       }
       const engine = payload.engine || state.database?.connection?.engine_label || 'Database';
-      const approxSize = formatBytes(Math.max(1024, Number(payload.row_count || 0) * Math.max(1, columns.length) * 32));
+      const approxSize = formatBytes(Math.max(1024, totalRows * Math.max(1, columns.length) * 32));
       const typeLabel = engine === 'devdb-json' || engine === 'devdb-sqlite' ? 'DevDB' : engine;
       const hasRelations = tableRelations(payload).length > 0;
+      const filterNullMode = state.tableFilterOp === 'null' || state.tableFilterOp === 'not_null';
+
+      const columnPickerHtml = state.tableColumnPickerOpen ? `
+        <div id="columnPickerPopover" class="pinx-popover p-3">
+          <div class="mb-2 flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-200">Columns (${visibleHeaders.length}/${rowHeaders.length})</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="showAllTableColumns()" class="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-200 hover:bg-white/20">All</button>
+              <button type="button" onclick="resetTableColumnWidths()" class="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-200 hover:bg-white/20">Reset W</button>
+            </div>
+          </div>
+          <div class="pinx-scroller max-h-64 space-y-1 overflow-auto pr-1">
+            ${rowHeaders.map(col => {
+              const checked = !hidden[col];
+              const colType = payload.columns?.[col]?.type || '';
+              return `<label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-white/[.06]">
+                <span class="flex min-w-0 items-center gap-2"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTableColumnVisibility('${esc(col)}')" class="h-3.5 w-3.5 rounded border-slate-600 bg-black/30 text-violet-500"><span class="truncate font-semibold text-slate-200">${esc(col)}</span></span>
+                <span class="shrink-0 text-[10px] text-slate-500">${esc(colType)}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const filterBarHtml = (state.tableFilterOpen || hasColFilter) ? `
+        <div class="pinx-filter-bar">
+          <span class="text-[11px] font-black uppercase tracking-wider text-violet-200">Where</span>
+          <select id="tableFilterCol" class="h-8 rounded-lg border border-white/10 bg-black/35 px-2.5 text-xs text-slate-100 outline-none focus:border-violet-300">
+            <option value="">Select column…</option>
+            ${rowHeaders.map(col => `<option value="${esc(col)}" ${state.tableFilterCol === col ? 'selected' : ''}>${esc(col)}</option>`).join('')}
+          </select>
+          <select id="tableFilterOp" class="h-8 rounded-lg border border-white/10 bg-black/35 px-2.5 text-xs text-slate-100 outline-none focus:border-violet-300">
+            ${[
+              ['contains', 'contains'],
+              ['eq', '= equals'],
+              ['neq', '!= not equal'],
+              ['gt', '> greater'],
+              ['gte', '>= greater/eq'],
+              ['lt', '< less'],
+              ['lte', '<= less/eq'],
+              ['null', 'IS NULL / empty'],
+              ['not_null', 'IS NOT NULL'],
+            ].map(([val, lbl]) => `<option value="${val}" ${state.tableFilterOp === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+          </select>
+          <input id="tableFilterVal" class="h-8 min-w-[10rem] flex-1 rounded-lg border border-white/10 bg-black/35 px-2.5 text-xs text-slate-100 outline-none focus:border-violet-300 ${filterNullMode ? 'opacity-40' : ''}" ${filterNullMode ? 'disabled' : ''} placeholder="Value…" value="${esc(state.tableFilterVal || '')}">
+          <button type="button" onclick="applyTableColumnFilter()" class="h-8 rounded-lg bg-violet-500 px-3 text-xs font-bold text-white hover:bg-violet-400">Apply</button>
+          ${hasColFilter ? `<button type="button" onclick="clearTableColumnFilter()" class="h-8 rounded-lg border border-white/10 bg-white/5 px-2.5 text-xs font-bold text-slate-300 hover:bg-white/10">Clear</button>` : ''}
+        </div>
+      ` : '';
 
       return `
         <div class="border-b border-white/10 p-4 pb-0">
-          <div class="flex items-start justify-between gap-4 max-xl:flex-col">
-            <div>
-              <h2 class="text-xl font-black text-white">${esc(payload.table)}</h2>
-              <div class="mt-1 flex flex-wrap gap-3 text-sm text-slate-500"><span>${Number(payload.row_count || 0).toLocaleString()} rows</span><span>|</span><span>${esc(typeLabel)}</span><span>|</span><span>${columns.length} columns</span><span>|</span><span>${esc(approxSize)}</span></div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${state.dbFocusMode ? `<button type="button" onclick="toggleTablesSidebar()" title="Toggle tables list" class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">${icon('panelLeft', 'h-4 w-4')}</button>` : ''}
+                <h2 class="truncate text-xl font-black text-white">${esc(tableName)}</h2>
+                <span class="pinx-num rounded-full border border-violet-300/25 bg-violet-500/15 px-2.5 py-0.5 text-xs font-bold text-violet-100">${totalRows.toLocaleString()} rows</span>
+                <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-slate-300">${esc(typeLabel)}</span>
+                <span class="pinx-num rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-slate-400">${columns.length} cols • ${esc(approxSize)}</span>
+                ${primary ? `<span class="rounded-full border border-amber-300/20 bg-amber-400/10 px-2 py-0.5 text-[11px] font-bold text-amber-200">PK: ${esc(primary)}</span>` : ''}
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openNewRowForm()" class="rounded-xl bg-violet-500 px-4 py-2 text-sm font-bold text-white shadow-[0_12px_35px_rgba(124,58,237,.25)] hover:bg-violet-400">New Row</button>
-              <button id="deleteSelectedRowsBtn" onclick="deleteSelectedTableRows()" disabled class="rounded-xl border border-rose-300/20 bg-rose-500/10 px-4 py-2 text-sm font-bold text-rose-200 opacity-50 hover:bg-rose-500/20 disabled:cursor-not-allowed">Delete Selected</button>
-              <button onclick="emptyCurrentTable()" class="rounded-xl border border-amber-300/25 bg-amber-500/10 px-4 py-2 text-sm font-bold text-amber-100 hover:bg-amber-500/20">Empty</button>
-              <button onclick="dropCurrentTable()" class="rounded-xl border border-rose-300/30 bg-rose-500/15 px-4 py-2 text-sm font-bold text-rose-100 hover:bg-rose-500/25">Drop</button>
-              <button onclick="exportSnapshot()" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-slate-200 hover:bg-white/10">Export Snapshot</button>
-              <button onclick="loadTable()" class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">${icon('refreshCw')}</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openNewRowForm()" class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-500 px-3.5 text-xs font-bold text-white shadow-[0_12px_30px_rgba(124,58,237,.25)] hover:bg-violet-400">${icon('plus', 'h-3.5 w-3.5')}<span>New Row</span></button>
+              <button id="deleteSelectedRowsBtn" type="button" onclick="deleteSelectedTableRows()" disabled class="h-9 rounded-xl border border-rose-300/20 bg-rose-500/10 px-3 text-xs font-bold text-rose-200 opacity-50 hover:bg-rose-500/20 disabled:cursor-not-allowed">Delete Selected</button>
+              <button type="button" onclick="exportCurrentTable('csv')" title="Export visible rows as CSV" class="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-200 hover:bg-white/10">${icon('download', 'h-3.5 w-3.5')}<span>CSV</span></button>
+              <button type="button" onclick="exportCurrentTable('json')" title="Export visible rows as JSON" class="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-200 hover:bg-white/10"><span>JSON</span></button>
+              <button type="button" onclick="emptyCurrentTable()" class="h-9 rounded-xl border border-amber-300/25 bg-amber-500/10 px-3 text-xs font-bold text-amber-100 hover:bg-amber-500/20">Empty</button>
+              <button type="button" onclick="dropCurrentTable()" class="h-9 rounded-xl border border-rose-300/30 bg-rose-500/15 px-3 text-xs font-bold text-rose-100 hover:bg-rose-500/25">Drop</button>
+              <button type="button" onclick="toggleDbFocusMode()" title="${state.dbFocusMode ? 'Exit focus mode (Esc)' : 'Maximize workspace'}" class="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white">${icon(state.dbFocusMode ? 'minimize' : 'maximize', 'h-4 w-4')}</button>
+              <button type="button" onclick="loadTable()" title="Reload table" class="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white">${icon('refreshCw', 'h-4 w-4')}</button>
             </div>
           </div>
-          <div class="mt-4 flex flex-wrap gap-1">
-            <button onclick="renderTableTab('browse')" class="table-tab rounded-t-xl bg-violet-500 px-4 py-2 text-sm font-bold text-white">Browse</button>
-            <button onclick="renderTableTab('structure')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-sm text-slate-300">Structure</button>
-            <button onclick="renderTableTab('indexes')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-sm text-slate-300">Indexes</button>
-            <button onclick="renderTableTab('relations')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-sm text-slate-300">Relations</button>
-            <button onclick="renderTableTab('triggers')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-sm text-slate-300">Triggers</button>
+          <div class="mt-3.5 flex flex-wrap gap-1">
+            <button type="button" onclick="renderTableTab('browse')" class="table-tab rounded-t-xl bg-violet-500 px-4 py-2 text-xs font-bold text-white">Browse</button>
+            <button type="button" onclick="renderTableTab('structure')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-xs font-semibold text-slate-300">Structure (${columns.length})</button>
+            <button type="button" onclick="renderTableTab('indexes')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-xs font-semibold text-slate-300">Indexes (${(payload.indexes || []).length})</button>
+            <button type="button" onclick="renderTableTab('relations')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-xs font-semibold text-slate-300">Relations (${(payload.relations || []).length})</button>
+            <button type="button" onclick="renderTableTab('triggers')" class="table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-xs font-semibold text-slate-300">Triggers</button>
           </div>
         </div>
-        <div class="border-b border-white/10 bg-[#0b1524]/80 p-4">
-          <div class="flex items-center justify-between gap-3 max-xl:flex-col max-xl:items-stretch">
-            <div class="flex flex-wrap gap-2"><input id="search" class="h-10 min-w-72 rounded-xl border border-white/10 bg-black/30 px-3 text-sm text-slate-100 outline-none focus:border-violet-300" placeholder="Search in ${esc(payload.table)}..." value="${esc(state.search)}"><button class="rounded-xl bg-violet-500 px-3 py-2 text-sm font-bold text-white" onclick="applySearch()">Search</button><input id="limit" class="h-10 w-20 rounded-xl border border-white/10 bg-black/30 px-3 text-sm" type="number" min="1" max="500" value="${state.limit}"></div>
-            ${hasRelations ? `<label class="inline-flex cursor-pointer items-center gap-2 self-start rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm font-bold text-slate-100"><input type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-black/30 text-violet-500 focus:ring-violet-400" ${state.fkPreviewEnabled ? 'checked' : ''} onchange="toggleFkPreview(this.checked)"><span>Show foreign data</span></label>` : ''}
+        <div class="border-b border-white/10 bg-[#0b1524]/85 px-4 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <div class="relative min-w-[13rem] max-w-sm flex-1">
+                <span class="pointer-events-none absolute left-3 top-2.5 text-slate-500">${icon('search', 'h-4 w-4')}</span>
+                <input id="search" class="h-9 w-full rounded-xl border border-white/10 bg-black/30 pl-9 pr-3 text-xs text-slate-100 outline-none focus:border-violet-300" placeholder="Quick search in ${esc(tableName)}… (/)" value="${esc(state.search)}">
+              </div>
+              <button type="button" class="h-9 rounded-xl bg-violet-500 px-3 text-xs font-bold text-white hover:bg-violet-400" onclick="applySearch()">Search</button>
+              <button type="button" onclick="toggleTableFilterBar()" class="inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${hasColFilter || state.tableFilterOpen ? 'border-violet-400/50 bg-violet-500/20 text-violet-100' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">${icon('filter', 'h-3.5 w-3.5')}<span>Filter${hasColFilter ? ' • 1' : ''}</span></button>
+              ${activeSort ? `<button type="button" onclick="clearTableSort()" title="Clear sorting" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-500/20"><span>Sort: ${esc(activeSort)} ${activeDir === 'desc' ? '▼' : '▲'}</span>${icon('x', 'h-3 w-3')}</button>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="pinx-seg" role="group" aria-label="Row density">
+                <button type="button" onclick="setTableDensity('compact')" class="${density === 'compact' ? 'is-active' : ''}" title="Compact rows">Compact</button>
+                <button type="button" onclick="setTableDensity('comfortable')" class="${density === 'comfortable' ? 'is-active' : ''}" title="Comfortable rows">Normal</button>
+                <button type="button" onclick="setTableDensity('relaxed')" class="${density === 'relaxed' ? 'is-active' : ''}" title="Relaxed rows">Wide</button>
+              </div>
+              <div class="relative">
+                <button type="button" onclick="toggleColumnPicker(event)" class="inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${hiddenCount > 0 || state.tableColumnPickerOpen ? 'border-violet-400/50 bg-violet-500/20 text-violet-100' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">${icon('columns', 'h-3.5 w-3.5')}<span>Columns${hiddenCount > 0 ? ' (' + visibleHeaders.length + '/' + rowHeaders.length + ')' : ''}</span></button>
+                ${columnPickerHtml}
+              </div>
+              ${hasRelations ? `<label class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 text-xs font-bold text-slate-100"><input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-600 bg-black/30 text-violet-500" ${state.fkPreviewEnabled ? 'checked' : ''} onchange="toggleFkPreview(this.checked)"><span>FK Preview</span></label>` : ''}
+            </div>
           </div>
+          ${filterBarHtml}
           ${hasRelations ? fkPreviewPanelHtml(payload) : ''}
         </div>
         <div id="newRowPanel" class="hidden border-b border-white/10 bg-[#091320]/95 p-4"></div>
-        <div id="tableBrowsePanel" class="overflow-auto">
-          <table class="w-full min-w-[760px] text-left text-sm">
-            <thead class="bg-white/[.035] text-xs uppercase text-slate-500"><tr><th class="w-12 px-4 py-3"><input type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-black/30 text-violet-500 focus:ring-violet-400" onchange="toggleAllTableRows(this.checked)"></th>${visibleHeaders.map(h => {
-              const col = payload.columns?.[h] || {};
-              const pk = payload.primary_key === h || col.primary;
-              const isFk = !!relationByFkColumn(payload, h);
-              return '<th class="px-4 py-3"><div class="flex items-center gap-1 font-bold text-slate-300">' + (pk ? '<span class="text-amber-300">key</span>' : '') + (isFk && state.fkPreviewEnabled ? '<span class="text-violet-300">fk</span>' : '') + esc(h) + '</div><div class="mt-0.5 font-normal text-slate-600">' + esc(col.type || '') + '</div></th>';
-            }).join('')}${previewColumns.map(preview => '<th class="px-4 py-3"><div class="font-bold text-sky-200">' + esc(preview.label) + '</div><div class="mt-0.5 font-normal normal-case text-slate-600">' + esc(preview.table) + '</div></th>').join('')}<th class="px-4 py-3 text-right">Actions</th></tr></thead>
-            <tbody>${dataRows || '<tr><td colspan="' + colSpan + '" class="px-4 py-10 text-center text-slate-500">No rows found</td></tr>'}</tbody>
+        <div id="tableBrowsePanel" class="pinx-table-scroll pinx-density-${esc(density)}" role="region" aria-label="${esc(tableName)} data table" tabindex="0">
+          <div id="tableSortStatus" role="status" class="pinx-sr-only"></div>
+          <table class="pinx-data-table text-left">
+            <caption class="pinx-sr-only">${esc(tableName)} rows</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="pinx-sticky-left px-3 py-2.5 text-center" style="width:44px">
+                  <input type="checkbox" aria-label="Select all rows" class="h-4 w-4 rounded border-slate-600 bg-black/30 text-violet-500 focus:ring-violet-400" onchange="toggleAllTableRows(this.checked)">
+                </th>
+                ${visibleHeaders.map(h => {
+                  const col = payload.columns?.[h] || {};
+                  const pk = payload.primary_key === h || col.primary;
+                  const isFk = !!relationByFkColumn(payload, h);
+                  const w = tableColumnWidth(tableName, h);
+                  const ariaSort = activeSort === h ? (activeDir === 'desc' ? 'descending' : 'ascending') : '';
+                  return '<th scope="col" data-col="' + esc(h) + '" ' + (ariaSort ? 'aria-sort="' + ariaSort + '"' : '') + ' style="width:' + w + 'px">'
+                    + '<button type="button" class="pinx-sort-btn" aria-description="Sortable" onclick="sortTableBy(\'' + esc(h) + '\')">'
+                    + '<span class="min-w-0 flex-1 truncate"><span class="flex items-center gap-1 text-xs font-bold text-slate-200">'
+                    + (pk ? '<span class="rounded bg-amber-400/15 px-1 text-[9px] font-black text-amber-300">PK</span>' : '')
+                    + (isFk ? '<span class="rounded bg-violet-400/15 px-1 text-[9px] font-black text-violet-300">FK</span>' : '')
+                    + '<span class="truncate">' + esc(h) + '</span></span>'
+                    + '<span class="block truncate text-[10px] font-normal text-slate-500">' + esc(col.type || '') + '</span></span>'
+                    + '<span class="pinx-sort-indicator" aria-hidden="true"></span>'
+                    + '</button>'
+                    + '<span class="pinx-col-resizer" data-resize-col="' + esc(h) + '" title="Drag to resize column • Double-click to reset"></span>'
+                    + '</th>';
+                }).join('')}
+                ${previewColumns.map(preview => '<th scope="col" style="width:170px" class="px-3 py-2.5"><div class="truncate text-xs font-bold text-sky-200">' + esc(preview.label) + '</div><div class="mt-0.5 truncate text-[10px] font-normal text-slate-500">' + esc(preview.table) + '</div></th>').join('')}
+                <th scope="col" class="pinx-sticky-right px-3 py-2.5 text-right" style="width:116px"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>${dataRows || '<tr><td colspan="' + colSpan + '" class="px-4 py-12 text-center text-sm text-slate-500">No rows match the current filter.</td></tr>'}</tbody>
           </table>
         </div>
-        <div id="tableMetaPanel" class="hidden p-4"></div>
-        <div class="flex items-center justify-between gap-3 border-t border-white/10 p-4 text-sm text-slate-500 max-md:flex-col">
-          <span>Showing ${Math.min(payload.offset + 1, payload.row_count || 0)} to ${Math.min(payload.offset + payload.limit, payload.row_count || 0)} of ${payload.row_count} results</span>
-          <div class="flex items-center gap-2"><button class="grid h-9 min-w-14 place-items-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-slate-200" onclick="prevPage()">Prev</button><span class="rounded-xl bg-violet-500 px-3 py-2 font-bold text-white">${Math.floor((payload.offset || 0) / (payload.limit || 1)) + 1}</span><button class="grid h-9 min-w-14 place-items-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-slate-200" onclick="nextPage(${payload.row_count})">Next</button></div>
+        <div id="tableMetaPanel" class="pinx-scroller hidden flex-1 overflow-auto p-4"></div>
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#081221]/90 px-4 py-3 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="pinx-num">Showing <strong class="text-slate-200">${totalRows ? Math.min(payload.offset + 1, totalRows).toLocaleString() : 0}</strong>–<strong class="text-slate-200">${Math.min(payload.offset + pageSize, totalRows).toLocaleString()}</strong> of <strong class="text-slate-200">${totalRows.toLocaleString()}</strong></span>
+            <label class="inline-flex items-center gap-1.5"><span>Rows</span>
+              <select id="limit" class="h-8 rounded-lg border border-white/10 bg-black/35 px-2 text-xs font-semibold text-slate-200 outline-none focus:border-violet-300">
+                ${[25, 50, 100, 250, 500].map(n => `<option value="${n}" ${pageSize === n ? 'selected' : ''}>${n}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" ${currentPage <= 1 ? 'disabled' : ''} onclick="firstPage()" title="First page" class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">«</button>
+            <button type="button" ${currentPage <= 1 ? 'disabled' : ''} onclick="prevPage()" class="h-8 rounded-lg border border-white/10 bg-white/5 px-3 font-semibold text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">Prev</button>
+            <span class="pinx-num rounded-lg bg-violet-500/25 px-3 py-1.5 font-bold text-violet-100">${currentPage} / ${totalPages}</span>
+            <button type="button" ${currentPage >= totalPages ? 'disabled' : ''} onclick="nextPage(${totalRows})" class="h-8 rounded-lg border border-white/10 bg-white/5 px-3 font-semibold text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+            <button type="button" ${currentPage >= totalPages ? 'disabled' : ''} onclick="lastPage(${totalRows})" title="Last page" class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">»</button>
+          </div>
         </div>
       `;
+    }
+
+    function sortTableBy(column) {
+      if (!column) return;
+      if (state.tableSort === column) {
+        state.tableDir = state.tableDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.tableSort = column;
+        state.tableDir = 'asc';
+      }
+      state.offset = 0;
+      loadTable();
+    }
+
+    function clearTableSort() {
+      state.tableSort = '';
+      state.tableDir = 'asc';
+      state.offset = 0;
+      loadTable();
+    }
+
+    function toggleTableFilterBar() {
+      state.tableFilterOpen = !state.tableFilterOpen;
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function applyTableColumnFilter() {
+      const col = $('databaseContent')?.querySelector('#tableFilterCol')?.value || '';
+      const op = $('databaseContent')?.querySelector('#tableFilterOp')?.value || 'contains';
+      const val = $('databaseContent')?.querySelector('#tableFilterVal')?.value ?? '';
+      state.tableFilterCol = col;
+      state.tableFilterOp = op;
+      state.tableFilterVal = val;
+      state.offset = 0;
+      loadTable();
+    }
+
+    function clearTableColumnFilter() {
+      state.tableFilterCol = '';
+      state.tableFilterOp = 'contains';
+      state.tableFilterVal = '';
+      state.tableFilterOpen = false;
+      state.offset = 0;
+      loadTable();
+    }
+
+    function setTableDensity(density) {
+      if (!['compact', 'comfortable', 'relaxed'].includes(density)) return;
+      state.tableDensity = density;
+      saveLayoutPrefs();
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function toggleColumnPicker(event) {
+      if (event) event.stopPropagation();
+      state.tableColumnPickerOpen = !state.tableColumnPickerOpen;
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function toggleTableColumnVisibility(col) {
+      const tableName = state.tablePayload?.table || '';
+      if (!tableName || !col) return;
+      const map = { ...(state.tableHiddenColumns[tableName] || {}) };
+      if (map[col]) delete map[col];
+      else map[col] = true;
+      const allCols = allTableHeaders(state.tablePayload);
+      if (allCols.every(c => map[c])) {
+        showOperation('warn', 'At least one column required', 'Keep at least one column visible.');
+        renderTable(state.tablePayload);
+        return;
+      }
+      state.tableHiddenColumns[tableName] = map;
+      saveLayoutPrefs();
+      renderTable(state.tablePayload);
+    }
+
+    function showAllTableColumns() {
+      const tableName = state.tablePayload?.table || '';
+      if (!tableName) return;
+      delete state.tableHiddenColumns[tableName];
+      saveLayoutPrefs();
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function resetTableColumnWidths() {
+      const tableName = state.tablePayload?.table || '';
+      if (!tableName) return;
+      delete state.tableColumnWidths[tableName];
+      saveLayoutPrefs();
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function bindTableColumnResizers(container, tableName) {
+      if (!container || !tableName) return;
+      container.querySelectorAll('.pinx-col-resizer').forEach((handle) => {
+        const col = handle.dataset.resizeCol || '';
+        const th = handle.closest('th');
+        if (!col || !th) return;
+        handle.addEventListener('dblclick', (event) => {
+          event.stopPropagation();
+          if (state.tableColumnWidths[tableName]) {
+            delete state.tableColumnWidths[tableName][col];
+            saveLayoutPrefs();
+          }
+          th.style.width = tableColumnWidth(tableName, col) + 'px';
+        });
+        handle.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const startX = event.clientX;
+          const startW = th.getBoundingClientRect().width;
+          handle.classList.add('is-active');
+          document.body.classList.add('pinx-resizing');
+          handle.setPointerCapture?.(event.pointerId);
+          const onMove = (ev) => {
+            const nextW = Math.round(Math.max(85, Math.min(720, startW + (ev.clientX - startX))));
+            th.style.width = nextW + 'px';
+          };
+          const onUp = () => {
+            handle.classList.remove('is-active');
+            document.body.classList.remove('pinx-resizing');
+            const finalW = Math.round(th.getBoundingClientRect().width);
+            state.tableColumnWidths[tableName] = { ...(state.tableColumnWidths[tableName] || {}), [col]: finalW };
+            saveLayoutPrefs();
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      });
+    }
+
+    function openRowInspector(rowIndex) {
+      const payload = state.tablePayload || {};
+      const row = (payload.rows || [])[rowIndex];
+      if (!row) return;
+      const tableName = payload.table || 'table';
+      const primary = payload.primary_key || '';
+      const key = primary ? row[primary] : '';
+      const hasKey = key !== undefined && key !== null && key !== '';
+      const cols = Array.from(new Set([...Object.keys(payload.columns || {}), ...Object.keys(row)]));
+      const fieldsHtml = cols.map(col => {
+        const val = row[col];
+        const meta = payload.columns?.[col] || {};
+        const isNull = val === null || val === undefined;
+        const isObj = typeof val === 'object' && val !== null;
+        const rawStr = isNull ? '' : (isObj ? JSON.stringify(val, null, 2) : String(val));
+        let rendered = '';
+        if (isNull) {
+          rendered = '<span class="pinx-cell-null">NULL</span>';
+        } else if (isObj || isJsonLikeString(val)) {
+          let pretty = rawStr;
+          try { pretty = JSON.stringify(typeof val === 'string' ? JSON.parse(val) : val, null, 2); } catch {}
+          rendered = '<pre class="pinx-scroller mt-1 max-h-48 overflow-auto rounded-xl border border-white/10 bg-black/35 p-2.5 text-xs text-cyan-100">' + esc(pretty) + '</pre>';
+        } else {
+          rendered = '<div class="mt-1 break-all text-sm text-slate-100">' + esc(rawStr) + '</div>';
+        }
+        return `<div class="rounded-2xl border border-white/10 bg-white/[.03] p-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black text-white">${esc(col)}</span>
+              ${col === primary ? '<span class="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">PK</span>' : ''}
+              ${meta.type ? '<span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-400">' + esc(meta.type) + '</span>' : ''}
+            </div>
+            ${!isNull ? `<button type="button" data-copy="${esc(rawStr)}" class="copy-btn inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10">${icon('copy', 'h-3 w-3')}<span>Copy</span></button>` : ''}
+          </div>
+          ${rendered}
+        </div>`;
+      }).join('');
+
+      openDetailDrawerHtml(
+        tableName + (hasKey ? ' #' + key : ' (Row ' + (rowIndex + 1) + ')'),
+        `<div class="mb-4 flex flex-wrap gap-2">
+          <button type="button" onclick="copyRowAsJson(${rowIndex})" class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-200 hover:bg-white/10">${icon('copy', 'h-3.5 w-3.5')}<span>Copy JSON</span></button>
+          <button type="button" onclick="copyRowAsSql(${rowIndex})" class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-200 hover:bg-white/10">${icon('code', 'h-3.5 w-3.5')}<span>Copy INSERT SQL</span></button>
+          <button type="button" onclick="duplicateTableRow(${rowIndex})" class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-violet-300/25 bg-violet-500/15 px-3 text-xs font-bold text-violet-100 hover:bg-violet-500/25">${icon('plus', 'h-3.5 w-3.5')}<span>Duplicate</span></button>
+          ${hasKey ? `<button type="button" onclick="closeDetailDrawer(); openEditRowForm('${esc(key)}', ${rowIndex})" class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-sky-300/25 bg-sky-500/15 px-3 text-xs font-bold text-sky-100 hover:bg-sky-500/25">${icon('edit', 'h-3.5 w-3.5')}<span>Edit</span></button>` : ''}
+          ${hasKey ? `<button type="button" onclick="deleteTableRows(['${esc(key)}'])" class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-rose-300/25 bg-rose-500/15 px-3 text-xs font-bold text-rose-100 hover:bg-rose-500/25">${icon('trash', 'h-3.5 w-3.5')}<span>Delete</span></button>` : ''}
+        </div>
+        <div class="space-y-2.5">${fieldsHtml}</div>`,
+        'Row Inspector'
+      );
+    }
+
+    function copyRowAsJson(rowIndex) {
+      const row = (state.tablePayload?.rows || [])[rowIndex];
+      if (!row) return;
+      copyText(JSON.stringify(row, null, 2));
+    }
+
+    function copyRowAsSql(rowIndex) {
+      const payload = state.tablePayload || {};
+      const row = (payload.rows || [])[rowIndex];
+      if (!row || !payload.table) return;
+      const cols = Object.keys(row);
+      const sqlVals = cols.map(c => {
+        const v = row[c];
+        if (v === null || v === undefined) return 'NULL';
+        if (typeof v === 'number') return String(v);
+        if (typeof v === 'boolean') return v ? '1' : '0';
+        const str = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        return "'" + str.replace(/'/g, "''") + "'";
+      });
+      copyText(`INSERT INTO \`${payload.table}\` (\`${cols.join('`, `')}\`) VALUES (${sqlVals.join(', ')});`);
+    }
+
+    function duplicateTableRow(rowIndex) {
+      const payload = state.tablePayload || {};
+      const row = (payload.rows || [])[rowIndex];
+      if (!row) return;
+      closeDetailDrawer();
+      openNewRowForm();
+      const form = $('newRowForm');
+      if (!form) return;
+      const primary = payload.primary_key || '';
+      Object.entries(row).forEach(([col, val]) => {
+        if (col === primary) return;
+        const input = form.querySelector(`[name="${CSS.escape(col)}"]`);
+        if (input && val !== null && val !== undefined) {
+          input.value = typeof val === 'object' ? JSON.stringify(val) : String(val);
+        }
+      });
+      showOperation('success', 'Row duplicated into form', 'Adjust any unique fields, then click Save Row.');
+    }
+
+    function openJsonPayload(title, value, subtitle = 'Structured JSON cell') {
+      let formatted = '';
+      try {
+        const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+        formatted = JSON.stringify(parsed, null, 2);
+      } catch {
+        formatted = String(value ?? '');
+      }
+      if ($('jsonModalTitle')) $('jsonModalTitle').textContent = title || 'JSON Viewer';
+      if ($('jsonModalSubtitle')) $('jsonModalSubtitle').textContent = subtitle;
+      $('jsonViewerContent').textContent = formatted;
+      $('jsonModal').classList.remove('hidden');
+      $('jsonModal').classList.add('flex');
+    }
+
+    function exportCurrentTable(format = 'csv') {
+      const payload = state.tablePayload || {};
+      const rows = payload.rows || [];
+      const tableName = payload.table || 'table';
+      if (!rows.length) {
+        showOperation('warn', 'No rows to export', 'The current table view has no rows.');
+        return;
+      }
+      let content = '';
+      let mime = 'application/json';
+      let ext = 'json';
+      if (format === 'csv') {
+        const headers = allTableHeaders(payload);
+        const csvEscape = (v) => {
+          if (v === null || v === undefined) return '';
+          const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+          return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        content = [headers.map(csvEscape).join(','), ...rows.map(r => headers.map(h => csvEscape(r[h])).join(','))].join('\r\n');
+        mime = 'text/csv;charset=utf-8';
+        ext = 'csv';
+      } else {
+        content = JSON.stringify(rows, null, 2);
+      }
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${tableName}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showOperation('success', 'Export downloaded', `${rows.length} row(s) exported as ${ext.toUpperCase()}.`);
+    }
+
+    function firstPage() { state.offset = 0; loadTable(); }
+    function lastPage(total) {
+      const pageSize = Math.max(1, Number(state.limit || 50));
+      state.offset = Math.max(0, Math.floor((Math.max(1, total) - 1) / pageSize) * pageSize);
+      loadTable();
     }
 
     function openNewRowForm() {
@@ -1897,6 +2411,9 @@
     function applySearch() { state.search = $('databaseContent').querySelector('#search').value || ''; state.offset = 0; loadTable(); }
 
     function syncTableSelection() {
+      document.querySelectorAll('.table-row-checkbox').forEach(input => {
+        input.closest('tr')?.classList.toggle('is-selected', input.checked);
+      });
       state.selectedRowKeys = Array.from(document.querySelectorAll('.table-row-checkbox:checked'))
         .map(input => input.dataset.key || '')
         .filter(Boolean);
@@ -1904,6 +2421,7 @@
       if (button) {
         button.disabled = state.selectedRowKeys.length === 0;
         button.classList.toggle('opacity-50', state.selectedRowKeys.length === 0);
+        button.textContent = state.selectedRowKeys.length ? `Delete (${state.selectedRowKeys.length})` : 'Delete Selected';
       }
     }
 
@@ -2328,9 +2846,10 @@
       const browse = $('tableBrowsePanel');
       const meta = $('tableMetaPanel');
       if (!browse || !meta) return;
+      state.tableActiveTab = tab;
       document.querySelectorAll('.table-tab').forEach((button, index) => {
         const active = ['browse', 'structure', 'indexes', 'relations', 'triggers'][index] === tab;
-        button.className = active ? 'table-tab rounded-t-xl bg-violet-500 px-4 py-2 text-sm font-bold text-white' : 'table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-sm text-slate-300';
+        button.className = active ? 'table-tab rounded-t-xl bg-violet-500 px-4 py-2 text-xs font-bold text-white' : 'table-tab rounded-t-xl border border-b-0 border-white/10 bg-white/[.03] px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/[.06]';
       });
       if (tab === 'browse') {
         browse.classList.remove('hidden');
@@ -2341,32 +2860,55 @@
       meta.classList.remove('hidden');
       const columns = Object.keys(payload.columns || {});
       if (tab === 'structure') {
-        meta.innerHTML = `<div class="overflow-hidden rounded-2xl border border-white/10"><table class="w-full min-w-[720px] text-left text-sm"><thead class="bg-white/[.04] text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Column</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Null</th><th class="px-4 py-3">Default</th><th class="px-4 py-3">Key</th></tr></thead><tbody>${columns.map(name => { const col = payload.columns[name] || {}; return `<tr class="border-t border-white/10"><td class="px-4 py-3 font-bold text-slate-100">${esc(name)}</td><td class="px-4 py-3 text-slate-300">${esc(col.type || '')}</td><td class="px-4 py-3 text-slate-400">${esc(col.nullable ? 'Yes' : 'No')}</td><td class="px-4 py-3 text-slate-400">${esc(col.default ?? '-')}</td><td class="px-4 py-3 text-slate-400">${esc(col.primary ? 'PRI' : '')}</td></tr>`; }).join('')}</tbody></table></div>`;
+        meta.innerHTML = `<div class="overflow-auto rounded-2xl border border-white/10"><table class="w-full min-w-[680px] text-left text-sm"><thead class="bg-white/[.04] text-xs uppercase text-slate-400"><tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Column</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Nullable</th><th class="px-4 py-3">Default</th><th class="px-4 py-3">Key</th><th class="px-4 py-3 text-right">Copy</th></tr></thead><tbody>${columns.map((name, idx) => {
+          const col = payload.columns[name] || {};
+          const isPk = col.primary || payload.primary_key === name;
+          return `<tr class="border-t border-white/10 hover:bg-white/[.03]">
+            <td class="pinx-num px-4 py-2.5 text-xs text-slate-500">${idx + 1}</td>
+            <td class="px-4 py-2.5 font-bold text-slate-100">${esc(name)}</td>
+            <td class="px-4 py-2.5"><code class="rounded-md bg-white/5 px-2 py-0.5 text-xs text-cyan-200">${esc(col.type || 'mixed')}</code></td>
+            <td class="px-4 py-2.5">${col.nullable ? '<span class="rounded-full bg-sky-400/10 px-2 py-0.5 text-xs text-sky-200">YES</span>' : '<span class="rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400">NO</span>'}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-300">${col.default === null || col.default === undefined ? '<span class="pinx-cell-null">NULL</span>' : esc(col.default)}</td>
+            <td class="px-4 py-2.5">${isPk ? '<span class="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-200">PRIMARY</span>' : '<span class="text-slate-600">—</span>'}</td>
+            <td class="px-4 py-2.5 text-right"><button type="button" data-copy="${esc(name)}" class="copy-btn rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-white/10">Copy</button></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
       } else if (tab === 'indexes') {
-        meta.innerHTML = `<pre class="max-h-[520px] overflow-auto rounded-2xl border border-white/10 bg-[#06101c] p-4 text-xs leading-relaxed text-slate-200">${esc(JSON.stringify(payload.indexes || [], null, 2))}</pre>`;
+        const indexes = Array.isArray(payload.indexes) ? payload.indexes : Object.entries(payload.indexes || {}).map(([name, info]) => ({ name, ...(typeof info === 'object' && info ? info : { columns: info }) }));
+        meta.innerHTML = indexes.length ? `<div class="overflow-auto rounded-2xl border border-white/10"><table class="w-full min-w-[640px] text-left text-sm"><thead class="bg-white/[.04] text-xs uppercase text-slate-400"><tr><th class="px-4 py-3">Index Name</th><th class="px-4 py-3">Columns</th><th class="px-4 py-3">Attributes</th></tr></thead><tbody>${indexes.map(idx => {
+          const name = idx?.name || idx?.Key_name || 'index';
+          const cols = Array.isArray(idx?.columns) ? idx.columns.join(', ') : (idx?.column || idx?.Column_name || JSON.stringify(idx));
+          const unique = !!(idx?.unique || idx?.Non_unique === 0);
+          const primary = !!(idx?.primary || String(name).toUpperCase() === 'PRIMARY');
+          return `<tr class="border-t border-white/10 hover:bg-white/[.03]">
+            <td class="px-4 py-3 font-bold text-slate-100"><code>${esc(name)}</code></td>
+            <td class="px-4 py-3 text-xs text-cyan-200">${esc(cols)}</td>
+            <td class="px-4 py-3 flex gap-1.5">${primary ? '<span class="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-200">PRIMARY</span>' : ''}${unique ? '<span class="rounded-full bg-violet-400/15 px-2 py-0.5 text-xs font-bold text-violet-200">UNIQUE</span>' : '<span class="rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400">INDEX</span>'}</td>
+          </tr>`;
+        }).join('')}</tbody></table></div>` : `<div class="grid min-h-[320px] place-items-center rounded-2xl border border-dashed border-white/10 p-8 text-center text-slate-500"><div><div class="text-base font-bold text-slate-300">No indexes reported</div><div class="mt-1 text-xs">Indexes will appear here when exposed by the active database driver.</div></div></div>`;
       } else if (tab === 'relations') {
         const relations = payload.relations || [];
         meta.innerHTML = relations.length ? `
-          <div class="overflow-hidden rounded-2xl border border-white/10">
+          <div class="overflow-auto rounded-2xl border border-white/10">
             <table class="w-full min-w-[760px] text-left text-sm">
-              <thead class="bg-white/[.04] text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Type</th><th class="px-4 py-3">Column</th><th class="px-4 py-3">Foreign Key</th><th class="px-4 py-3">References</th><th class="px-4 py-3">Source</th><th class="px-4 py-3"></th></tr></thead>
+              <thead class="bg-white/[.04] text-xs uppercase text-slate-400"><tr><th class="px-4 py-3">Type</th><th class="px-4 py-3">Column</th><th class="px-4 py-3">Foreign Key</th><th class="px-4 py-3">References</th><th class="px-4 py-3">Source</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
               <tbody>${relations.map(rel => {
                 const key = rel.constraint || rel.foreign_key || (rel.column ? payload.table + '_' + rel.column + '_foreign' : '');
-                return `<tr class="border-t border-white/10">
+                return `<tr class="border-t border-white/10 hover:bg-white/[.03]">
                   <td class="px-4 py-3"><span class="rounded-lg bg-violet-400/15 px-2 py-1 text-xs font-bold text-violet-200">${esc(rel.type || 'relation')}</span></td>
                   <td class="px-4 py-3 font-bold text-slate-100">${esc(rel.column || '-')}</td>
                   <td class="px-4 py-3"><code class="rounded-lg border border-white/10 bg-black/20 px-2 py-1 text-xs text-amber-100">${esc(key || '-')}</code></td>
-                  <td class="px-4 py-3 text-slate-300">${esc(rel.references_table || '-')}<span class="text-slate-500">.${esc(rel.references_column || 'id')}</span></td>
-                  <td class="px-4 py-3 text-slate-500">${esc(rel.confidence || 'metadata')}</td>
-                  <td class="px-4 py-3 text-right"><button type="button" data-copy="${esc(key || '')}" onclick="copyText(this.dataset.copy)" class="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-white/10">Copy</button></td>
+                  <td class="px-4 py-3"><button type="button" onclick="selectInspectorTable('${esc(rel.references_table || '')}')" class="rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-1 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20">${esc(rel.references_table || '-')}.${esc(rel.references_column || 'id')} →</button></td>
+                  <td class="px-4 py-3 text-xs text-slate-400">${esc(rel.confidence || 'metadata')}</td>
+                  <td class="px-4 py-3 text-right"><button type="button" data-copy="${esc(key || '')}" class="copy-btn rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-white/10">Copy</button></td>
                 </tr>`;
               }).join('')}</tbody>
             </table>
           </div>
-          <div class="mt-4 rounded-2xl border border-sky-300/20 bg-sky-400/10 p-4 text-sm text-sky-100">Relations are read from database foreign keys when available. In DevDB, Inspector also infers common belongsTo links from *_id columns.</div>
-        ` : `<div class="grid min-h-[360px] place-items-center rounded-2xl border border-dashed border-white/10 p-8 text-center text-slate-500"><div><div class="text-lg font-bold text-slate-300">No relations detected</div><div class="mt-2 text-sm">Add foreign keys in migrations or use conventional *_id columns for DevDB inference.</div></div></div>`;
+          <div class="mt-4 rounded-2xl border border-sky-300/20 bg-sky-400/10 p-4 text-xs text-sky-100">Click any referenced table pill to jump directly to that table. In DevDB, Inspector also infers belongsTo links from *_id columns.</div>
+        ` : `<div class="grid min-h-[320px] place-items-center rounded-2xl border border-dashed border-white/10 p-8 text-center text-slate-500"><div><div class="text-base font-bold text-slate-300">No relations detected</div><div class="mt-1 text-xs">Add foreign keys in migrations or use conventional *_id columns for DevDB inference.</div></div></div>`;
       } else {
-        meta.innerHTML = `<div class="grid min-h-[360px] place-items-center rounded-2xl border border-dashed border-white/10 p-8 text-center text-slate-500"><div><div class="text-lg font-bold text-slate-300">${tab === 'relations' ? 'No relations detected' : 'No triggers detected'}</div><div class="mt-2 text-sm">Inspector will show ${esc(tab)} metadata here when the database driver exposes it.</div></div></div>`;
+        meta.innerHTML = `<div class="grid min-h-[320px] place-items-center rounded-2xl border border-dashed border-white/10 p-8 text-center text-slate-500"><div><div class="text-base font-bold text-slate-300">No triggers detected</div><div class="mt-1 text-xs">Inspector will show ${esc(tab)} metadata here when the database driver exposes it.</div></div></div>`;
       }
     }
     function nextPage(total) { state.offset = Math.min(Math.max(0, total - 1), state.offset + state.limit); loadTable(); }
@@ -5410,6 +5952,40 @@
         renderConnectionDetails(rows[state.selectedConnectionIndex], state.database);
         return;
       }
+      const rowInspectButton = event.target.closest?.('.table-row-inspect-btn');
+      if (rowInspectButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        openRowInspector(Number(rowInspectButton.dataset.rowIndex ?? -1));
+        return;
+      }
+      const cellJsonBtn = event.target.closest?.('.pinx-cell-json-btn');
+      if (cellJsonBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const idx = Number(cellJsonBtn.dataset.rowIndex ?? -1);
+        const col = cellJsonBtn.dataset.col || '';
+        const row = (state.tablePayload?.rows || [])[idx];
+        if (row && col) openJsonPayload((state.tablePayload?.table || 'table') + '.' + col, row[col], 'Row #' + (idx + 1) + ' • JSON value');
+        return;
+      }
+      const cellTextBtn = event.target.closest?.('.pinx-cell-text-btn');
+      if (cellTextBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const idx = Number(cellTextBtn.dataset.rowIndex ?? -1);
+        const col = cellTextBtn.dataset.col || '';
+        const row = (state.tablePayload?.rows || [])[idx];
+        if (row && col) {
+          const val = String(row[col] ?? '');
+          openDetailDrawerHtml(col, `<div class="mb-3 flex justify-end"><button type="button" data-copy="${esc(val)}" class="copy-btn inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-200 hover:bg-white/10">${icon('copy', 'h-3.5 w-3.5')}<span>Copy Full Text</span></button></div><pre class="pinx-scroller whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-black/30 p-4 text-sm leading-relaxed text-slate-100">${esc(val)}</pre>`, (state.tablePayload?.table || 'table') + ' • Cell Value');
+        }
+        return;
+      }
+      if (state.tableColumnPickerOpen && !event.target.closest?.('#columnPickerPopover') && !event.target.closest?.('[onclick*="toggleColumnPicker"]')) {
+        state.tableColumnPickerOpen = false;
+        if (state.tablePayload) renderTable(state.tablePayload);
+      }
       const rowDeleteButton = event.target.closest?.('.table-row-delete-btn');
       if (rowDeleteButton) {
         event.preventDefault();
@@ -5439,7 +6015,13 @@
       }
     });
     document.addEventListener('keydown', (event) => {
+      const tag = (event.target?.tagName || '').toLowerCase();
+      const inField = tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.isContentEditable;
       if (event.key === 'Escape') {
+        if ($('jsonModal') && !$('jsonModal').classList.contains('hidden')) {
+          closeJsonViewer();
+          return;
+        }
         if ($('confirmModal') && !$('confirmModal').classList.contains('hidden')) {
           $('confirmCancel')?.click();
           return;
@@ -5448,9 +6030,161 @@
           closeSchemaBuilder();
           return;
         }
-        closeDetailDrawer();
+        if ($('detailDrawer') && !$('detailDrawer').classList.contains('hidden')) {
+          closeDetailDrawer();
+          return;
+        }
+        if (state.tableColumnPickerOpen) {
+          state.tableColumnPickerOpen = false;
+          if (state.tablePayload) renderTable(state.tablePayload);
+          return;
+        }
+        if (state.dbFocusMode) {
+          toggleDbFocusMode();
+          return;
+        }
+      }
+      if (!inField && event.key === '/' && !event.ctrlKey && !event.metaKey) {
+        const activeSearch = document.querySelector('.view:not(.hidden) #search, .view:not(.hidden) input[placeholder*="Search"], .view:not(.hidden) input[placeholder*="Filter"]');
+        if (activeSearch) {
+          event.preventDefault();
+          activeSearch.focus();
+          activeSearch.select?.();
+        }
+      } else if (!inField && event.key === '[' && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        toggleMainSidebar();
       }
     });
+
+    const layoutStorageKey = 'pinx.inspector.layout.v1';
+
+    function loadLayoutPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(layoutStorageKey) || '{}');
+        const root = document.documentElement;
+        if (saved.sidebarW >= 190 && saved.sidebarW <= 440) root.style.setProperty('--pinx-sidebar-w', saved.sidebarW + 'px');
+        if (saved.tablesW >= 200 && saved.tablesW <= 480) root.style.setProperty('--pinx-tables-w', saved.tablesW + 'px');
+        if (saved.drawerW >= 360 && saved.drawerW <= 1400) root.style.setProperty('--pinx-drawer-w', saved.drawerW + 'px');
+        if (saved.querySplit >= 25 && saved.querySplit <= 75) root.style.setProperty('--pinx-query-split', saved.querySplit + '%');
+        if (saved.sidebarCollapsed) document.body.classList.add('pinx-sidebar-collapsed');
+        if (saved.tablesCollapsed) $('dbSplitShell')?.classList.add('is-tables-collapsed');
+        if (['compact', 'comfortable', 'relaxed'].includes(saved.tableDensity)) state.tableDensity = saved.tableDensity;
+        if (saved.tableHiddenColumns && typeof saved.tableHiddenColumns === 'object') state.tableHiddenColumns = saved.tableHiddenColumns;
+        if (saved.tableColumnWidths && typeof saved.tableColumnWidths === 'object') state.tableColumnWidths = saved.tableColumnWidths;
+      } catch {}
+    }
+
+    function saveLayoutPrefs() {
+      try {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const px = (v, fallback) => parseInt(rootStyle.getPropertyValue(v), 10) || fallback;
+        const pct = (v, fallback) => parseFloat(rootStyle.getPropertyValue(v)) || fallback;
+        localStorage.setItem(layoutStorageKey, JSON.stringify({
+          sidebarW: px('--pinx-sidebar-w', 268),
+          tablesW: px('--pinx-tables-w', 276),
+          drawerW: px('--pinx-drawer-w', 560),
+          querySplit: pct('--pinx-query-split', 50),
+          sidebarCollapsed: document.body.classList.contains('pinx-sidebar-collapsed'),
+          tablesCollapsed: $('dbSplitShell')?.classList.contains('is-tables-collapsed') || false,
+          tableDensity: state.tableDensity,
+          tableHiddenColumns: state.tableHiddenColumns,
+          tableColumnWidths: state.tableColumnWidths,
+        }));
+      } catch {}
+    }
+
+    function bindHorizontalResizer(handleId, cssVar, min, max, defaultVal, options = {}) {
+      const handle = $(handleId);
+      if (!handle) return;
+      const unit = options.unit || 'px';
+      const invert = !!options.invert;
+      const containerEl = options.containerId ? $(options.containerId) : null;
+      const applyVal = (val) => {
+        const clamped = Math.round(Math.max(min, Math.min(max, val)));
+        document.documentElement.style.setProperty(cssVar, clamped + unit);
+        return clamped;
+      };
+      handle.addEventListener('dblclick', () => {
+        applyVal(defaultVal);
+        saveLayoutPrefs();
+      });
+      handle.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(cssVar)) || defaultVal;
+        const step = unit === '%' ? 3 : 20;
+        const delta = (event.key === 'ArrowRight' ? step : -step) * (invert ? -1 : 1);
+        applyVal(current + delta);
+        saveLayoutPrefs();
+      });
+      handle.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        const startX = event.clientX;
+        const current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(cssVar)) || defaultVal;
+        const containerWidth = containerEl ? containerEl.getBoundingClientRect().width : window.innerWidth;
+        handle.classList.add('is-active');
+        document.body.classList.add('pinx-resizing');
+        handle.setPointerCapture?.(event.pointerId);
+        const onMove = (ev) => {
+          const dx = (ev.clientX - startX) * (invert ? -1 : 1);
+          if (unit === '%') {
+            applyVal(current + (dx / Math.max(300, containerWidth)) * 100);
+          } else {
+            applyVal(current + dx);
+          }
+        };
+        const onUp = () => {
+          handle.classList.remove('is-active');
+          document.body.classList.remove('pinx-resizing');
+          saveLayoutPrefs();
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function initResizablePanels() {
+      loadLayoutPrefs();
+      bindHorizontalResizer('mainSidebarResizer', '--pinx-sidebar-w', 190, 440, 268);
+      bindHorizontalResizer('dbTablesResizer', '--pinx-tables-w', 200, 480, 276);
+      bindHorizontalResizer('detailDrawerResizer', '--pinx-drawer-w', 360, Math.min(1400, Math.floor(window.innerWidth * 0.92)), 560, { invert: true });
+      bindHorizontalResizer('querySplitResizer', '--pinx-query-split', 25, 75, 50, { unit: '%', containerId: 'querySplitShell' });
+    }
+
+    function toggleMainSidebar() {
+      document.body.classList.toggle('pinx-sidebar-collapsed');
+      saveLayoutPrefs();
+    }
+
+    function toggleTablesSidebar() {
+      const shell = $('dbSplitShell');
+      if (!shell) return;
+      shell.classList.toggle('is-tables-collapsed');
+      saveLayoutPrefs();
+    }
+
+    function toggleDbFocusMode() {
+      state.dbFocusMode = !state.dbFocusMode;
+      document.body.classList.toggle('pinx-db-focus', state.dbFocusMode);
+      if (state.tablePayload) renderTable(state.tablePayload);
+    }
+
+    function toggleQueryResultsExpand() {
+      $('querySplitShell')?.classList.toggle('is-results-expanded');
+    }
+
+    function toggleDetailDrawerExpand() {
+      $('detailDrawerPanel')?.classList.toggle('is-expanded');
+    }
+
+    function toggleModalExpand(windowId) {
+      $(windowId)?.classList.toggle('is-expanded');
+    }
+
+    initResizablePanels();
     $('refresh').onclick = async () => {
       if (!ensureReady()) return;
       await runWithLoading('Refreshing section', 'Reloading the visible Inspector page.', refreshCurrentView, 'This section is up to date.');

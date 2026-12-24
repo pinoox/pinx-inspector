@@ -15,8 +15,8 @@
           <div class="flex flex-wrap items-center gap-3 text-sm text-slate-300"><span class="rounded-full bg-emerald-400/10 px-3 py-1 font-bold text-emerald-300">Connected</span><span id="queryConnection">Database</span><span class="text-slate-600">/</span><span id="queryDatabase">auto</span></div>
           <div class="text-sm text-slate-500">Results are limited for responsiveness. Use Tables for browsing large datasets.</div>
         </div>
-        <div class="grid grid-cols-2 gap-4 max-2xl:grid-cols-1">
-          <section class="ux-panel">
+        <div id="querySplitShell" class="pinx-query-split">
+          <section id="queryBuilderPane" class="ux-panel min-w-0">
             <div id="queryBuilderTabs" class="flex gap-2 border-b border-white/10 px-4 py-3"></div>
             <div id="queryBuilderPanel" class="space-y-4 p-4">
               <div id="queryBuilderSummary" class="grid grid-cols-4 gap-3 max-xl:grid-cols-2 max-sm:grid-cols-1"></div>
@@ -42,9 +42,16 @@
               </details>
             </div>
           </section>
-          <section class="ux-panel">
-            <div class="flex items-center justify-between border-b border-white/10 px-4 py-3"><div id="queryResultTabs" class="flex flex-wrap gap-2"></div><div id="queryMeta" class="text-sm text-slate-400">Not executed</div></div>
-            <div id="queryResults" class="max-h-[470px] overflow-auto"></div>
+          <div id="querySplitResizer" class="pinx-resizer pinx-resizer-col max-2xl:hidden" role="separator" aria-orientation="vertical" aria-label="Resize query builder and results" tabindex="0" title="Drag to resize • Double-click to reset"></div>
+          <section id="queryResultsPane" class="ux-panel min-w-0">
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+              <div id="queryResultTabs" class="flex flex-wrap gap-2"></div>
+              <div class="flex items-center gap-2">
+                <div id="queryMeta" class="text-xs font-semibold text-slate-400">Not executed</div>
+                <button type="button" onclick="toggleQueryResultsExpand()" title="Expand / restore results pane" aria-label="Expand results pane" class="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"><?= inspector_icon('maximize-2', 'h-3.5 w-3.5') ?></button>
+              </div>
+            </div>
+            <div id="queryResults" class="pinx-scroller max-h-[560px] overflow-auto"></div>
           </section>
         </div>
         <div class="mt-4 grid grid-cols-[1fr_1.6fr] gap-4 max-2xl:grid-cols-1">

@@ -2,9 +2,9 @@
 <body class="min-h-screen overflow-x-hidden bg-[#050914] text-slate-100 antialiased">
   <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_18%_8%,rgba(139,92,246,.17),transparent_28%),radial-gradient(circle_at_78%_2%,rgba(14,165,233,.10),transparent_30%),linear-gradient(180deg,#050914,#07101c_48%,#050914)]"></div>
   <div class="fixed right-0 top-0 -z-10 h-full w-[22vw] opacity-50 [background-image:radial-gradient(rgba(124,58,237,.55)_1px,transparent_1px)] [background-size:22px_22px] max-xl:hidden"></div>
-  <div class="grid min-h-screen grid-cols-[268px_1fr] max-lg:grid-cols-1">
+  <div id="inspectorShell" class="pinx-shell grid min-h-screen max-lg:grid-cols-1">
     <?= inspector_view('layout/sidebar.php') ?>
-    <main class="min-w-0 p-4 pb-16">
+    <main id="inspectorMain" class="min-w-0 p-4 pb-16">
       <?= inspector_view('layout/header.php') ?>
       <?= inspector_view('pages/dashboard.php') ?>
       <?= inspector_view('pages/setup.php') ?>

@@ -1,12 +1,16 @@
-    <aside class="sticky top-0 h-screen overflow-y-auto border-r border-white/10 bg-[#07101b]/92 p-4 shadow-[18px_0_70px_rgba(0,0,0,.28)] backdrop-blur-xl max-lg:static max-lg:h-auto max-lg:border-b max-lg:border-r-0">
-      <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-2xl border border-violet-300/30 bg-violet-500/15 text-violet-200 shadow-[0_0_34px_rgba(139,92,246,.22)]">
-          <svg viewBox="0 0 48 48" class="h-7 w-7" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M24 5 40 14v20l-16 9-16-9V14L24 5Z"/><path fill="none" stroke="currentColor" stroke-width="2.4" d="m8 14 16 9 16-9M24 23v20M16 18.5l16-9"/></svg>
+    <aside id="mainSidebar" class="pinx-main-sidebar relative sticky top-0 h-screen overflow-y-auto border-r border-white/10 bg-[#07101b]/95 p-4 shadow-[18px_0_70px_rgba(0,0,0,.28)] backdrop-blur-xl max-lg:static max-lg:h-auto max-lg:border-b max-lg:border-r-0">
+      <div id="mainSidebarResizer" class="pinx-resizer pinx-resizer-v" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" tabindex="0" title="Drag to resize • Double-click to reset"></div>
+      <div class="mb-5 flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-violet-300/30 bg-violet-500/15 text-violet-200 shadow-[0_0_34px_rgba(139,92,246,.22)]">
+            <svg viewBox="0 0 48 48" class="h-7 w-7" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M24 5 40 14v20l-16 9-16-9V14L24 5Z"/><path fill="none" stroke="currentColor" stroke-width="2.4" d="m8 14 16 9 16-9M24 23v20M16 18.5l16-9"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2"><div class="truncate text-base font-black tracking-tight">Pinx Inspector</div><span class="shrink-0 rounded-full bg-violet-400/15 px-2 py-0.5 text-[10px] font-bold text-violet-200">v1.9</span></div>
+            <div class="truncate text-xs text-slate-400">Runtime &amp; database studio</div>
+          </div>
         </div>
-        <div>
-          <div class="flex items-center gap-2"><div class="text-lg font-black tracking-tight">Pinx Inspector</div><span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">v1.8.0</span></div>
-          <div class="text-xs text-slate-400">Runtime and database monitor</div>
-        </div>
+        <button type="button" onclick="toggleMainSidebar()" title="Collapse sidebar ([)" aria-label="Collapse sidebar" class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white max-lg:hidden"><?= inspector_icon('panel-left', 'h-4 w-4') ?></button>
       </div>
       <div class="mobile-quick-nav mb-4 hidden gap-2 overflow-x-auto pb-1">
         <button data-view="dashboard" class="nav-btn rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-300 hover:bg-white/10">Dashboard</button>
