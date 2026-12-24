@@ -6,7 +6,7 @@
             <svg viewBox="0 0 48 48" class="h-7 w-7" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M24 5 40 14v20l-16 9-16-9V14L24 5Z"/><path fill="none" stroke="currentColor" stroke-width="2.4" d="m8 14 16 9 16-9M24 23v20M16 18.5l16-9"/></svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2"><div class="truncate text-base font-black tracking-tight">Pinx Inspector</div><span class="shrink-0 rounded-full bg-violet-400/15 px-2 py-0.5 text-[10px] font-bold text-violet-200">v1.9</span></div>
+            <div class="flex items-center gap-2"><div class="truncate text-base font-black tracking-tight">Pinx Inspector</div><span class="shrink-0 rounded-full bg-violet-400/15 px-2 py-0.5 text-[10px] font-bold text-violet-200">v1.9.0</span></div>
             <div class="truncate text-xs text-slate-400">Runtime &amp; database studio</div>
           </div>
         </div>
